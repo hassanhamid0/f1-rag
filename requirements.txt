@@ -1,0 +1,3 @@
+requests>=2.31        # HTTP client for the Jolpica F1 API
+python-dotenv>=1.0    # loads secrets from .env into environment variables
+psycopg[binary]>=3.1  # PostgreSQL driver (talks to Supabase)
