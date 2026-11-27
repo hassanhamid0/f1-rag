@@ -23,3 +23,6 @@ venv/
 
 # Local data cache (raw API responses)
 data/
+
+# Private notes
+notes/

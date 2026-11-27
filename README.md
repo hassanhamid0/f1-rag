@@ -1,2 +1,127 @@
-# f1-rag
-Hybrid Retrieval-Augmented Generation system for Formula 1.
+# F1 RAG
+
+A hybrid Retrieval-Augmented Generation (RAG) system that answers natural-language questions
+about Formula 1 (2018-2025 seasons). An LLM **routes** each question to the right retrieval
+tool:
+
+| Question type | Example | Tool |
+|---|---|---|
+| Stats, counts, rankings | "How many wins did Verstappen get in 2023?" | **Text-to-SQL** over race results |
+| Why / what happened | "Why was the 2021 Belgian Grand Prix so short?" | **Vector search** over race reports |
+| Both | "Who won the 2024 Belgian GP, and why was it controversial?" | **SQL + vector search** |
+
+Everything runs on free tools: a local Postgres database, a local embedding model, and a
+free-tier LLM.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User question] --> R{LLM router<br/>tool calling}
+    R -->|stats| SQL[Text-to-SQL tool]
+    R -->|why / context| VS[Vector search tool]
+    SQL -->|read-only role| PG[(Postgres<br/>results, qualifying,<br/>standings)]
+    VS -->|cosine similarity| PGV[(pgvector<br/>Wikipedia chunks)]
+    SQL --> R
+    VS --> R
+    R --> A[Answer + tools used]
+
+    subgraph Ingestion
+        J[Jolpica F1 API] --> L1[load_structured] --> PG
+        W[Wikipedia] --> C[chunk] --> E[embed<br/>bge-small] --> PGV
+    end
+```
+
+One Postgres database holds both the structured tables and the vector embeddings (via the
+pgvector extension), so there is a single store to run and back up.
+
+## How it works
+
+**Ingestion**
+- `f1rag/ingest/load_structured.py` downloads results, qualifying and standings from the
+  [Jolpica](https://github.com/jolpica/jolpica-f1) API (pagination, rate limiting, disk cache)
+  and upserts them into normalised tables. Re-running it is safe (idempotent).
+- `f1rag/ingest/load_text.py` fetches the Wikipedia article for every race and season, splits
+  it into chunks along section boundaries, embeds each chunk with
+  [`BAAI/bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5) (384 dimensions,
+  runs on CPU), and stores the vectors in pgvector with an HNSW index.
+
+**Retrieval tools**
+- **Text-to-SQL** (`f1rag/tools/sql_tool.py`): the LLM writes a SELECT query from a schema
+  description generated live from Postgres, including column comments such as
+  "position NULL = not classified". Queries run with defence in depth:
+  1. a database role with SELECT-only grants (writes are rejected by Postgres itself),
+  2. a read-only transaction with a 5 s statement timeout,
+  3. a single-statement check and a 50-row cap.
+
+  SQL errors are returned to the LLM so it can correct its query.
+- **Vector search** (`f1rag/tools/vector_tool.py`): embeds the question (with BGE's query
+  instruction prefix) and returns the top-5 chunks by cosine similarity, optionally filtered
+  by season.
+
+**Router** (`f1rag/agent.py`): an LLM with tool calling decides which tool(s) to call, runs them
+in a loop (so it can use both, or retry a failed query), and answers only from tool results.
+Every tool call is recorded, so the UI shows its work and the evals can score routing.
+
+## Evaluation
+
+`evals/questions.json` holds questions with verified answers (stats answers were checked
+against the database). `python -m evals.run_evals` measures:
+
+- **Routing accuracy**: did the router use the expected tool(s)?
+- **Retrieval hit rate**: for text questions, was the right article in the top 5 chunks?
+- **Answer accuracy**: does the answer contain the key facts?
+
+Results (29 questions, `gpt-oss-120b` on Groq, corpus of 1,918 chunks):
+
+| Category | Questions | Routing (needed tools used) | Exact routing | Retrieval hit | Answer accuracy |
+|---|---|---|---|---|---|
+| Stats (SQL) | 13 | 13/13 | 13/13 | n/a | 13/13 |
+| Why (vector) | 10 | 10/10 | 9/10 | 10/10 | 9/10 |
+| Both | 6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| **All** | **29** | **29/29** | **28/29** | **16/16** | **28/29** |
+
+Median latency: 1.7 s per question.
+
+What the evals changed:
+- **Chunking.** The baseline missed a key fact because short chunks ("Race", 291 characters)
+  outranked the passages that answered the question: in a tiny chunk the "Article > Section"
+  prefix dominates the embedding. Merging short sections cut tiny chunks from 282 to 12 and
+  fixed that answer.
+- **Agent robustness.** The remaining failure was the model searching repeatedly for a detail
+  the question didn't need and hitting the step limit. The agent now makes a final call with
+  tools disabled, so it answers from what it found instead of giving up (fix verified with a
+  mocked LLM; to be re-measured in the next eval run).
+- **The grader itself.** Keyword checks normalise Unicode dashes (an answer saying "safety‑car"
+  with a non-breaking hyphen was wrongly marked as failing).
+
+## Running it locally
+
+Requirements: Python 3.12, PostgreSQL 18 with pgvector (`brew install postgresql@18 pgvector`),
+and a free [Groq API key](https://console.groq.com/keys).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then add your LLM_API_KEY
+
+createdb f1rag
+python -m f1rag.ingest.load_structured     # ~2 min: 2018-2025 results
+psql -d f1rag -f sql/readonly_role.sql     # read-only user for LLM-written SQL
+python -m f1rag.ingest.load_text           # Wikipedia corpus + embeddings
+
+streamlit run app.py                       # web UI
+python -m f1rag.ask "Who won the 2021 Abu Dhabi Grand Prix?"   # or the terminal
+python -m evals.run_evals                  # evaluation
+```
+
+The LLM client uses the OpenAI-compatible API format, so switching provider (Groq, Gemini, ...)
+only means changing `LLM_BASE_URL` and `LLM_MODEL` in `.env`.
+
+## Limitations
+
+- Data covers 2018-2025. Sprint races and per-round standings are not stored.
+- Text comes only from Wikipedia race and season articles.
+- Answer accuracy is checked with keyword matching, which is transparent but strict about
+  wording; an LLM-as-judge would handle paraphrases.
+- The Groq free tier allows about 200k tokens/day, roughly one full eval run.

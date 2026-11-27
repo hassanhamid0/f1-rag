@@ -1,0 +1,378 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "records": [
+    {
+      "id": "sql-01",
+      "category": "sql",
+      "question": "How many races did Lewis Hamilton win between 2018 and 2025?",
+      "answer": "Lewis Hamilton won **43 races** between the 2018 and 2025 seasons.",
+      "latency_s": 2.35,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE 'Hamilton'"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE r.driver_id = 'hamilton' AND r.position = 1 AND ra.season BETWEEN 2018 AND 2025"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-02",
+      "category": "sql",
+      "question": "Who took pole position at the 2024 Monaco Grand Prix?",
+      "answer": "Charles\u202fLeclerc took pole position at the 2024 Monaco Grand Prix.",
+      "latency_s": 1.44,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT race_id FROM races WHERE season = 2024 AND name ILIKE '%Monaco%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name FROM qualifying q JOIN drivers d ON q.driver_id = d.driver_id WHERE q.race_id = 258 AND q.position = 1;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-03",
+      "category": "sql",
+      "question": "Which team won the 2022 constructors' championship, and with how many points?",
+      "answer": "Red Bull Racing won the 2022 Constructors' Championship with **759 points**.",
+      "latency_s": 0.66,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT constructor_id, points FROM constructor_standings WHERE season = 2022 ORDER BY position ASC LIMIT 1;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-04",
+      "category": "sql",
+      "question": "How many races were held in the 2020 season?",
+      "answer": "The 2020 Formula\u202f1 season featured **17 races**.",
+      "latency_s": 0.84,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) AS race_count FROM races WHERE season = 2020;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-05",
+      "category": "sql",
+      "question": "Where and when did Lando Norris win his first race?",
+      "answer": "Lando\u202fNorris earned his first Formula\u202f1 victory at the **2024 Miami Grand Prix**, held on **5\u202fMay\u202f2024** at the **Miami International Autodrome**. Source: 2024 Miami Grand Prix (Wikipedia)",
+      "latency_s": 28.49,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "route_ok": false,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.season, r.round, r.name, r.race_date, c.name as circuit_name, res.position\nFROM results res\nJOIN races r ON res.race_id = r.race_id\nJOIN circuits c ON r.circuit_id = c.circuit_id\nWHERE res.driver_id = 'norris' AND res.position = 1\nORDER BY r.season, r.round ASC\nLIMIT 5;"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Lando Norris first win",
+            "season": 2024
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-06",
+      "category": "sql",
+      "question": "Who had the most pole positions in 2023, and how many?",
+      "answer": "Max\u202fVerstappen secured the most pole positions in the 2023 season, with **13 poles**.",
+      "latency_s": 16.18,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name, COUNT(*) AS poles\nFROM qualifying q\nJOIN races r ON q.race_id = r.race_id\nJOIN drivers d ON q.driver_id = d.driver_id\nWHERE r.season = 2023 AND q.position = 1\nGROUP BY d.driver_id, d.first_name, d.last_name\nORDER BY poles DESC\nLIMIT 1;"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name, COUNT(*) AS poles\nFROM qualifying q\nJOIN races r ON q.race_id = r.race_id\nJOIN drivers d ON q.driver_id = d.driver_id\nWHERE r.season = 2023 AND q.position = 1\nGROUP BY d.driver_id, d.first_name, d.last_name\nORDER BY poles DESC;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-07",
+      "category": "sql",
+      "question": "Where did Charles Leclerc finish in the 2022 drivers' championship, and with how many points?",
+      "answer": "Charles\u202fLeclerc finished **2nd** in the 2022 drivers' championship with **308\u202fpoints**.",
+      "latency_s": 15.82,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE 'Leclerc'"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT position, points FROM driver_standings WHERE season = 2022 AND driver_id = 'leclerc'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-08",
+      "category": "sql",
+      "question": "Who set the fastest lap at the 2023 British Grand Prix, and what was the time?",
+      "answer": "Max\u202fVerstappen set the fastest lap at the 2023 British Grand Prix with a time of **1:30.275**.",
+      "latency_s": 12.53,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.race_id, r.name, r.season FROM races r WHERE r.season = 2023 AND r.name ILIKE '%British%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, fastest_lap_time_ms FROM results WHERE race_id = 216 AND fastest_lap_rank = 1;"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT first_name, last_name FROM drivers WHERE driver_id = 'max_verstappen';"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-09",
+      "category": "sql",
+      "question": "Which races did Daniel Ricciardo win from 2018 onwards?",
+      "answer": "Daniel\u202fRicciardo\u2019s Grand Prix victories from 2018 onward are:\n\n| Season | Grand Prix | Circuit | Date |\n|--------|------------|---------|------|\n| 2018 | Chinese Grand Prix | Shanghai International Circuit | 15\u202fApril\u202f2018 |\n| 2018 | Monaco Grand Prix | Circuit de Monaco | 27\u202fMay\u202f2018 |\n| 2021 | Italian Grand Prix | Autodromo Nazionale di Monza | 12\u202fSeptember\u202f2021 |",
+      "latency_s": 11.43,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE '%Ricciardo%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.season, r.round, r.name, c.name AS circuit, r.race_date FROM results res JOIN races r ON res.race_id = r.race_id JOIN circuits c ON r.circuit_id = c.circuit_id WHERE res.driver_id = 'ricciardo' AND res.position = 1 AND r.season >= 2018 ORDER BY r.season, r.round;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-10",
+      "category": "sql",
+      "question": "How many races did Mercedes win in 2019?",
+      "answer": "Mercedes won **15 races** in the 2019 season.",
+      "latency_s": 19.91,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT constructor_id, name FROM constructors WHERE name ILIKE '%Mercedes%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2019 AND r.constructor_id = 'mercedes' AND r.position = 1;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-11",
+      "category": "sql",
+      "question": "How many points separated Norris and Verstappen in the final 2025 standings?",
+      "answer": "Norris finished the 2025 season with 423\u202fpoints, while Verstappen had 421\u202fpoints \u2013 a gap of **2 points**.",
+      "latency_s": 11.25,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE '%Norris%' OR last_name ILIKE '%Verstappen%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, position, points FROM driver_standings WHERE season = 2025 AND driver_id IN ('max_verstappen','norris');"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-12",
+      "category": "sql",
+      "question": "Which races did Hamilton win in 2024?",
+      "answer": "Lewis Hamilton won two races in the 2024 season:\n\n- **British Grand Prix** (Round\u202f12)  \n- **Belgian Grand Prix** (Round\u202f14)",
+      "latency_s": 4.59,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE 'Hamilton';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.race_id, ra.name, ra.season, ra.round FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE r.driver_id = 'hamilton' AND r.position = 1 AND ra.season = 2024;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql-13",
+      "category": "sql",
+      "question": "How many races did Oscar Piastri win in 2024?",
+      "answer": "Oscar Piastri won **2 races** in the 2024 season.",
+      "latency_s": 15.01,
+      "expected_route": [
+        "sql"
+      ],
+      "actual_route": [
+        "sql"
+      ],
+      "route_ok": true,
+      "answer_ok": true,
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE '%Piastri%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2024 AND r.driver_id = 'piastri' AND r.position = 1;"
+          }
+        }
+      ]
+    }
+  ]
+}
