@@ -1,3 +1,7 @@
 requests>=2.31        # HTTP client for the Jolpica F1 API
 python-dotenv>=1.0    # loads secrets from .env into environment variables
 psycopg[binary]>=3.1  # PostgreSQL driver (talks to Supabase)
+sentence-transformers>=3.0  # local embedding model (pulls in PyTorch)
+pgvector>=0.3         # lets psycopg send/receive VECTOR columns
+openai>=1.40          # client for any OpenAI-compatible LLM API (Groq, Gemini, ...)
+streamlit>=1.40      # web UI

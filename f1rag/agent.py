@@ -1,0 +1,148 @@
+"""The router: an LLM that decides which retrieval tool(s) to use, then answers from the results.
+
+Flow for one question:
+  1. Send the question, a system prompt and the two tool definitions to the LLM.
+  2. If the LLM asks to call a tool, run it and send the result back. Repeat (it may call
+     the other tool too, or retry a failed SQL query).
+  3. When the LLM replies with plain text instead of a tool call, that's the final answer.
+
+Every tool call is recorded in `Answer.tool_calls`, so the UI can show its work and the
+evals can check whether the right tool was chosen.
+"""
+
+import json
+import time
+from dataclasses import dataclass, field
+from functools import lru_cache
+
+from f1rag.llm import client, model_name
+from f1rag.tools.sql_tool import describe_schema, run_sql
+from f1rag.tools.vector_tool import search_text
+
+MAX_STEPS = 6  # safety limit on LLM <-> tool round trips per question
+
+SYSTEM_PROMPT = """You are an expert Formula 1 assistant. Answer questions using ONLY the
+results of your tools, never from memory. The data covers the 2018-2025 seasons.
+
+You have two tools:
+- query_database: SQL over structured data (results, qualifying, standings). Use it for facts,
+  numbers, positions, counts, rankings, comparisons, lap times.
+- search_race_reports: semantic search over Wikipedia race reports and season summaries. Use it
+  for "why", "how" and "what happened" questions (incidents, strategy, penalties, context).
+Use BOTH when a question needs a fact and an explanation.
+
+SQL rules (PostgreSQL):
+- Times are stored in milliseconds; convert them to m:ss.sss in your answer.
+- Find races by season plus name, e.g. races.name ILIKE '%Italian%'. Circuit ids like 'monza'
+  are in races.circuit_id.
+- Match drivers by last_name (ILIKE) or driver_id, e.g. 'max_verstappen', 'hamilton'.
+- If a query errors, read the error, fix the query and try again.
+
+Answering rules:
+- Be concise and direct. Include the key numbers.
+- If the tools do not contain the answer, say you don't know. Do not guess.
+- When you used race reports, end with a plain-text line like "Source: 2021 Abu Dhabi Grand
+  Prix (Wikipedia)". Do not use special citation markers or brackets such as 【】.
+
+Database schema:
+{schema}"""
+
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "query_database",
+            "description": "Run one read-only PostgreSQL SELECT query on the F1 results database.",
+            "parameters": {
+                "type": "object",
+                "properties": {"sql": {"type": "string", "description": "A single SELECT query."}},
+                "required": ["sql"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_race_reports",
+            "description": "Semantic search over F1 race reports and season summaries. "
+                           "Returns the most relevant text passages.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string",
+                              "description": "What to search for, e.g. 'Ferrari strategy errors'."},
+                    "season": {"type": "integer",
+                               "description": "Only search this season (2018-2025), if known."},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+]
+
+
+@dataclass
+class ToolCall:
+    name: str
+    arguments: dict
+    result: object
+
+
+@dataclass
+class Answer:
+    text: str
+    tool_calls: list[ToolCall] = field(default_factory=list)
+    latency_s: float = 0.0
+
+    @property
+    def tools_used(self) -> set[str]:
+        return {call.name for call in self.tool_calls}
+
+
+@lru_cache(maxsize=1)
+def system_prompt() -> str:
+    return SYSTEM_PROMPT.format(schema=describe_schema())
+
+
+def run_tool(name: str, arguments: dict) -> object:
+    if name == "query_database":
+        return run_sql(arguments.get("sql", ""))
+    if name == "search_race_reports":
+        hits = search_text(arguments.get("query", ""), season=arguments.get("season"))
+        return [{"title": h["title"], "text": h["content"]} for h in hits]
+    return {"error": f"Unknown tool: {name}"}
+
+
+def ask(question: str) -> Answer:
+    start = time.perf_counter()
+    messages = [{"role": "system", "content": system_prompt()},
+                {"role": "user", "content": question}]
+    calls: list[ToolCall] = []
+
+    for _ in range(MAX_STEPS):
+        response = client().chat.completions.create(
+            model=model_name(), messages=messages, tools=TOOLS, temperature=0,
+        )
+        message = response.choices[0].message
+        if not message.tool_calls:  # plain text reply = final answer
+            return Answer(message.content or "", calls, time.perf_counter() - start)
+
+        messages.append(message.model_dump(exclude_none=True))
+        for tool_call in message.tool_calls:
+            try:
+                arguments = json.loads(tool_call.function.arguments or "{}")
+            except json.JSONDecodeError:
+                arguments = {}
+            result = run_tool(tool_call.function.name, arguments)
+            calls.append(ToolCall(tool_call.function.name, arguments, result))
+            messages.append({"role": "tool", "tool_call_id": tool_call.id,
+                             "content": json.dumps(result, default=str)})
+
+    # Step limit reached (e.g. the model kept searching for a detail that isn't in the data).
+    # Rather than discard everything it found, make one last call with tools disabled so it
+    # must answer from the results it already has.
+    messages.append({"role": "user", "content": "Answer now using only the tool results above."})
+    response = client().chat.completions.create(
+        model=model_name(), messages=messages, tools=TOOLS, tool_choice="none", temperature=0,
+    )
+    return Answer(response.choices[0].message.content or "", calls, time.perf_counter() - start)
