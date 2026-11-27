@@ -188,7 +188,9 @@ def main() -> None:
     parser.add_argument("--end", type=int, default=2025)
     args = parser.parse_args()
 
-    with connect() as conn:
+    # autocommit: each standalone statement commits immediately, and each
+    # `with conn.transaction()` block below is a real, independent transaction.
+    with connect(autocommit=True) as conn:
         conn.execute(SCHEMA_FILE.read_text())
         for season in range(args.start, args.end + 1):
             # One transaction per season: if a season fails halfway, none of it is saved.
