@@ -95,6 +95,29 @@ CREATE TABLE IF NOT EXISTS constructor_standings (
     PRIMARY KEY (season, constructor_id)
 );
 
+-- ---------- Unstructured text for vector search ----------
+
+-- pgvector adds the VECTOR column type and similarity operators to Postgres.
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS text_chunks (
+    chunk_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source_url  TEXT NOT NULL,              -- where the text came from (for citations)
+    title       TEXT NOT NULL,              -- article title, e.g. '2024 Italian Grand Prix'
+    season      INTEGER,
+    round       INTEGER,                    -- NULL for season-overview articles
+    section     TEXT,                       -- e.g. 'Race', 'Qualifying'
+    chunk_index INTEGER NOT NULL,           -- position of this chunk within its article
+    content     TEXT NOT NULL,
+    embedding   VECTOR(384) NOT NULL,       -- produced by the bge-small-en-v1.5 model
+    UNIQUE (source_url, chunk_index)
+);
+
+-- An HNSW index makes nearest-neighbour search fast (approximate, but very accurate),
+-- instead of comparing the query against every chunk one by one.
+CREATE INDEX IF NOT EXISTS text_chunks_embedding_idx
+    ON text_chunks USING hnsw (embedding vector_cosine_ops);
+
 -- ---------- Descriptions for the LLM ----------
 
 COMMENT ON TABLE races IS 'One row per Grand Prix. Identify a race by (season, round) or by name + season.';
