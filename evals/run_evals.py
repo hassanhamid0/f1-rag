@@ -48,7 +48,14 @@ def normalise(text: str) -> str:
 
 def check_answer(text: str, must_contain: list[list[str]]) -> bool:
     text = normalise(text)
-    return all(any(normalise(keyword) in text for keyword in group) for group in must_contain)
+    squashed = text.replace(" ", "")
+
+    def found(keyword: str) -> bool:
+        # Also compare with spaces removed: "un-lap" normalises to "un lap", keyword "unlap".
+        keyword = normalise(keyword)
+        return keyword in text or keyword.replace(" ", "") in squashed
+
+    return all(any(found(keyword) for keyword in group) for group in must_contain)
 
 
 def evidence_groups(question: dict) -> list[list[str]] | None:

@@ -10,6 +10,10 @@ def test_grader_handles_unicode_hyphens():
                         [["second"], ["safety car"]])
 
 
+def test_grader_ignores_hyphenation():
+    assert check_answer("allowed lapped cars to un\u2011lap themselves", [["unlap"]])
+
+
 def test_grader_needs_every_group():
     assert not check_answer("Verstappen won", [["Verstappen"], ["19"]])
 
