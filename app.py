@@ -2,6 +2,7 @@
 
 import uuid
 
+import altair as alt
 import openai
 import streamlit as st
 
@@ -20,6 +21,43 @@ st.caption("Ask about Formula 1 (2018-2025). Stats come from SQL over race resul
            "explanations come from vector search over Wikipedia race reports.")
 
 
+BAR_COLOR = "#2a78d6"  # one hue: a ranking is a single series, so no legend is needed
+
+
+def as_number(value: str | None) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def ranking_chart(result: dict) -> alt.Chart | None:
+    """A horizontal bar chart for SQL results shaped like a ranking or comparison:
+    exactly one label column + one numeric column, 2-25 rows. Otherwise None."""
+    columns, rows = result.get("columns", []), result.get("rows", [])
+    if len(columns) != 2 or not 2 <= len(rows) <= 25:
+        return None
+    numeric = [all(as_number(row[i]) is not None for row in rows) for i in range(2)]
+    if numeric.count(True) != 1:
+        return None
+    value_i = numeric.index(True)
+    label, value = columns[1 - value_i], columns[value_i]
+    data = [{label: row[1 - value_i], value: as_number(row[value_i])} for row in rows]
+    return (
+        alt.Chart(alt.Data(values=data))
+        .mark_bar(color=BAR_COLOR, cornerRadiusTopRight=4, cornerRadiusBottomRight=4, size=14)
+        .encode(
+            y=alt.Y(f"{label}:N", sort="-x", title=None),
+            x=alt.X(f"{value}:Q", title=value.replace("_", " ")),
+            tooltip=[alt.Tooltip(f"{label}:N"), alt.Tooltip(f"{value}:Q")],
+        )
+        .properties(height=alt.Step(22))
+        .configure_axis(grid=False, domainColor="#d4d3cf", tickColor="#d4d3cf")
+        .configure_axisX(grid=True, gridColor="#ecebe8")
+        .configure_view(stroke=None)
+    )
+
+
 def show_work(answer: Answer, cached: bool) -> None:
     """Expandable panel showing which tools ran, with what input, and what came back."""
     tools = ", ".join(sorted(answer.tools_used)) or "none"
@@ -30,6 +68,9 @@ def show_work(answer: Answer, cached: bool) -> None:
                 st.markdown("**SQL query**")
                 st.code(call.arguments.get("sql", ""), language="sql")
                 if isinstance(call.result, dict) and "rows" in call.result:
+                    chart = ranking_chart(call.result)
+                    if chart is not None:
+                        st.altair_chart(chart, use_container_width=True)
                     st.dataframe([dict(zip(call.result["columns"], row))
                                   for row in call.result["rows"]])
                 else:
