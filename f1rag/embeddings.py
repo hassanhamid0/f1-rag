@@ -9,7 +9,6 @@ embedded as-is; questions get the prefix below. Skipping it noticeably hurts ret
 from functools import lru_cache
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 DIMENSIONS = 384
@@ -17,7 +16,11 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 
 @lru_cache(maxsize=1)  # load the model once per process, not on every call
-def _model() -> SentenceTransformer:
+def _model():
+    # Imported here, not at the top: sentence-transformers pulls in PyTorch (slow to import),
+    # and code that never embeds anything (tests, the SQL path) shouldn't pay for it.
+    from sentence_transformers import SentenceTransformer
+
     return SentenceTransformer(MODEL_NAME)
 
 
