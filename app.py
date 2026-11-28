@@ -1,9 +1,12 @@
 """Streamlit chat UI.  Run with:  streamlit run app.py"""
 
+import uuid
+
 import openai
 import streamlit as st
 
-from f1rag.agent import Answer, ask
+from f1rag.agent import Answer
+from f1rag.service import LimitReached, answer_question
 
 EXAMPLES = [
     "How many wins did Verstappen get in 2023?",
@@ -17,10 +20,11 @@ st.caption("Ask about Formula 1 (2018-2025). Stats come from SQL over race resul
            "explanations come from vector search over Wikipedia race reports.")
 
 
-def show_work(answer: Answer) -> None:
+def show_work(answer: Answer, cached: bool) -> None:
     """Expandable panel showing which tools ran, with what input, and what came back."""
     tools = ", ".join(sorted(answer.tools_used)) or "none"
-    with st.expander(f"How I answered this: {tools} · {answer.latency_s:.1f}s"):
+    cost = "cached answer, 0 tokens" if cached else f"{answer.latency_s:.1f}s · {answer.tokens:,} tokens"
+    with st.expander(f"How I answered this: {tools} · {cost}"):
         for call in answer.tool_calls:
             if call.name == "query_database":
                 st.markdown("**SQL query**")
@@ -39,13 +43,14 @@ def show_work(answer: Answer) -> None:
 
 
 if "history" not in st.session_state:
-    st.session_state.history = []  # list of (question, Answer)
+    st.session_state.history = []  # list of (question, Answer, cached)
+    st.session_state.session_id = uuid.uuid4().hex  # identifies this browser session for limits
 
-for question, answer in st.session_state.history:
+for question, answer, cached in st.session_state.history:
     st.chat_message("user").write(question)
     with st.chat_message("assistant"):
         st.write(answer.text)
-        show_work(answer)
+        show_work(answer, cached)
 
 clicked = None
 if not st.session_state.history:
@@ -58,10 +63,13 @@ if question:
     st.chat_message("user").write(question)
     with st.chat_message("assistant"), st.spinner("Thinking..."):
         try:
-            answer = ask(question)
+            answer, cached = answer_question(question, st.session_state.session_id)
+        except LimitReached as exc:
+            st.warning(str(exc))
+            st.stop()
         except openai.APIError as exc:  # rate limits, rejected tool calls, provider outages
             st.error(f"The language model request failed, please try again. ({exc.__class__.__name__})")
             st.stop()
         st.write(answer.text)
-        show_work(answer)
-    st.session_state.history.append((question, answer))
+        show_work(answer, cached)
+    st.session_state.history.append((question, answer, cached))

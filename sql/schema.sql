@@ -118,6 +118,30 @@ CREATE TABLE IF NOT EXISTS text_chunks (
 CREATE INDEX IF NOT EXISTS text_chunks_embedding_idx
     ON text_chunks USING hnsw (embedding vector_cosine_ops);
 
+-- ---------- App tables: answer cache and query log ----------
+
+-- Exact-match cache of final answers. key = hash of (model + normalised question).
+CREATE TABLE IF NOT EXISTS answer_cache (
+    cache_key  TEXT PRIMARY KEY,
+    question   TEXT NOT NULL,
+    model      TEXT NOT NULL,
+    answer     JSONB NOT NULL,              -- answer text + tool calls, to replay in the UI
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One row per question asked through the app: usage metrics and the daily token budget.
+CREATE TABLE IF NOT EXISTS query_log (
+    id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    asked_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    session_id TEXT NOT NULL,
+    question   TEXT NOT NULL,
+    tools      TEXT[] NOT NULL,
+    latency_s  REAL NOT NULL,
+    tokens     INTEGER NOT NULL,
+    cached     BOOLEAN NOT NULL
+);
+CREATE INDEX IF NOT EXISTS query_log_asked_at_idx ON query_log (asked_at);
+
 -- ---------- Descriptions for the LLM ----------
 
 COMMENT ON TABLE races IS 'One row per Grand Prix. Identify a race by (season, round) or by name + season.';
