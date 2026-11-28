@@ -15,7 +15,9 @@ import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from f1rag.llm import client, model_name
+import openai
+
+from f1rag.llm import client, model_name, reasoning_options
 from f1rag.tools.sql_tool import describe_schema, run_sql
 from f1rag.tools.vector_tool import search_text
 
@@ -41,6 +43,8 @@ SQL rules (PostgreSQL):
 Answering rules:
 - Be concise and direct. Include the key numbers.
 - If the tools do not contain the answer, say you don't know. Do not guess.
+- Search the race reports at most twice per question. If two searches don't find it, the
+  answer isn't in the data: say so instead of searching again.
 - When you used race reports, end with a plain-text line like "Source: 2021 Abu Dhabi Grand
   Prix (Wikipedia)". Do not use special citation markers or brackets such as 【】.
 
@@ -96,6 +100,7 @@ class Answer:
     text: str
     tool_calls: list[ToolCall] = field(default_factory=list)
     latency_s: float = 0.0
+    tokens: int = 0  # total LLM tokens used (prompt + completion, all calls)
 
     @property
     def tools_used(self) -> set[str]:
@@ -121,14 +126,34 @@ def ask(question: str) -> Answer:
     messages = [{"role": "system", "content": system_prompt()},
                 {"role": "user", "content": question}]
     calls: list[ToolCall] = []
+    tokens = 0
+
+    def complete(**options):
+        nonlocal tokens
+        for attempt in range(2):
+            try:
+                response = client().chat.completions.create(
+                    model=model_name(), messages=messages, tools=TOOLS, temperature=0,
+                    **reasoning_options(), **options,
+                )
+                break
+            except openai.BadRequestError as exc:
+                # The provider validates tool calls and rejects invalid ones (a made-up tool
+                # name, a wrong argument type). Retry once with the error as a correction
+                # note: the changed input lets the model fix its call, as it does for SQL errors.
+                if attempt == 1 or "tool call validation failed" not in str(exc).lower():
+                    raise
+                messages.append({"role": "user", "content": (
+                    f"Your last tool call was invalid: {exc}. "
+                    f"The only tools are: {', '.join(t['function']['name'] for t in TOOLS)}. "
+                    "Try again.")})
+        tokens += response.usage.total_tokens if response.usage else 0
+        return response.choices[0].message
 
     for _ in range(MAX_STEPS):
-        response = client().chat.completions.create(
-            model=model_name(), messages=messages, tools=TOOLS, temperature=0,
-        )
-        message = response.choices[0].message
+        message = complete()
         if not message.tool_calls:  # plain text reply = final answer
-            return Answer(message.content or "", calls, time.perf_counter() - start)
+            return Answer(message.content or "", calls, time.perf_counter() - start, tokens)
 
         messages.append(message.model_dump(exclude_none=True))
         for tool_call in message.tool_calls:
@@ -145,7 +170,5 @@ def ask(question: str) -> Answer:
     # Rather than discard everything it found, make one last call with tools disabled so it
     # must answer from the results it already has.
     messages.append({"role": "user", "content": "Answer now using only the tool results above."})
-    response = client().chat.completions.create(
-        model=model_name(), messages=messages, tools=TOOLS, tool_choice="none", temperature=0,
-    )
-    return Answer(response.choices[0].message.content or "", calls, time.perf_counter() - start)
+    message = complete(tool_choice="none")
+    return Answer(message.content or "", calls, time.perf_counter() - start, tokens)
