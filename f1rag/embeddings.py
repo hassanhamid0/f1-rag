@@ -21,7 +21,13 @@ def _model():
     # and code that never embeds anything (tests, the SQL path) shouldn't pay for it.
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(MODEL_NAME)
+    # Use the copy already on disk first: otherwise every start makes a network check with the
+    # Hugging Face Hub, which once stalled for 2 minutes on a slow connection. Download only
+    # if the model has never been fetched.
+    try:
+        return SentenceTransformer(MODEL_NAME, local_files_only=True)
+    except OSError:
+        return SentenceTransformer(MODEL_NAME)
 
 
 def embed_documents(texts: list[str]) -> np.ndarray:
