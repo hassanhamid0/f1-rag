@@ -89,17 +89,23 @@ against the database). `python -m evals.run_evals` measures:
   deterministic, so the runner replays the model's saved searches locally, at zero token cost.
 - **Answer accuracy**: does the answer contain the key facts?
 
-Results (29 questions, `gpt-oss-120b` on Groq, corpus of 1,918 chunks; two more questions
-were added after a bug found in real use, to be included in the next run):
+Final results (`gpt-oss-120b` on Groq at default reasoning effort, hybrid search, 1,918
+chunks; 30 of the 31 questions ran before the free tier's daily token cap; the last one, an
+out-of-scope question, is reported separately below):
 
-| Category | Questions | Routing (needed tools used) | Exact routing | Retrieval hit | Answer accuracy |
-|---|---|---|---|---|---|
-| Stats (SQL) | 13 | 13/13 | 13/13 | n/a | 13/13 |
-| Why (vector) | 10 | 10/10 | 9/10 | 10/10 | 9/10 |
-| Both | 6 | 6/6 | 6/6 | 6/6 | 6/6 |
-| **All** | **29** | **29/29** | **28/29** | **16/16** | **28/29** |
+| Category | Questions | Routing (needed tools used) | Exact routing | Retrieval hit | Evidence | Answer accuracy | Grounded (judge + human review) |
+|---|---|---|---|---|---|---|---|
+| Stats (SQL) | 13 | 13/13 | 13/13 | n/a | n/a | 13/13 | 13/13 |
+| Why (text) | 11 | 11/11 | 9/11 | 11/11 | 11/11 | 11/11 | 10/11 |
+| Both | 6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| **All** | **30** | **30/30** | **28/30** | **17/17** | **17/17** | **30/30** | **29/30** |
 
-Median latency: 1.7 s per question.
+Median latency 1.9 s; about 5,400 tokens per question. The out-of-scope question ("Why do F1
+cars throw sparks?", not covered by race reports) was answered "I don't know" at default effort
+in manual testing; at low effort the model answered from memory (see below).
+
+How this improved over the first full run (Nov 27): answer accuracy 28/29 -> 30/30, evidence
+15/16 -> 17/17, human-reviewed groundedness 27/29 -> 29/30.
 
 What the evals decided:
 - **Reasoning effort.** `gpt-oss` "thinks" in hidden tokens. Low effort cut tokens ~25-35% with
