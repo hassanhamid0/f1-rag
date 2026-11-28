@@ -148,7 +148,14 @@ so when something fails we know which part broke:
 |---|---|---|
 | Routing accuracy | Did it use the right tool(s)? | the router |
 | Retrieval hit rate | Was the right article in the top 5 chunks? | embeddings + chunking |
+| Evidence | Did the retrieved passages contain the needed facts? | chunks actually retrieved |
 | Answer accuracy | Does the answer contain the key facts? | the whole pipeline |
+
+**Evidence vs. retrieval.** Retrieval only checks the right *article* came back; evidence checks
+the retrieved *passages* contain the facts. Vector search is deterministic, so the runner
+replays the model's saved searches locally (no LLM tokens). An answer that's correct but whose
+evidence is missing came from the model's memory: that's how we caught an ungrounded detail in
+the Abu Dhabi 2021 answer. (Replaying is only valid while the corpus is unchanged since the run.)
 
 Routing is reported two ways. **Routing (recall)** asks whether every *needed* tool was used;
 missing one means missing information, so it's the one that matters. **Exact routing** asks
@@ -160,6 +167,47 @@ Two lessons from building them:
   grader now normalises dashes and spaces. Evals have bugs too.
 - **Don't tune the system to one test question** (overfitting to the eval). Fix causes that
   explain a pattern of failures, then check the whole set didn't get worse.
+
+### What runs where (and what touches the internet)
+
+| Component | Runs where | Talks to the internet? |
+|---|---|---|
+| Postgres (SQL tables + vector chunks) | your machine | no |
+| Embedding model (bge-small) | your machine (CPU) | only to download the model once |
+| Ingestion scripts (Jolpica, Wikipedia) | your machine | yes, **only when building the database**; responses are cached in `data/raw/` |
+| The LLM (`gpt-oss-120b`) | **Groq's servers** | yes: the one network call per question |
+
+So at question time, **nothing is looked up on the web.** Every fact comes from your database.
+The only thing sent over the internet is the conversation with the LLM: the question, the tool
+descriptions, and the rows/passages our tools retrieved.
+
+**Groq vs. the LLM.** Groq is a hosting company, not a model. A 120-billion-parameter model is
+far too big for a laptop, so Groq runs it on their hardware and lets us call it over an API;
+the API key identifies our (free) account so they can apply rate limits.
+
+**Why "OpenAI" appears (twice, unrelated):**
+1. The `openai` **Python package** is used as a generic client. OpenAI's API format became an
+   industry standard that Groq, Gemini and others also accept, so we point that package at
+   Groq's URL (`LLM_BASE_URL`). That's what makes the provider swappable.
+2. The **model** `gpt-oss-120b` was released by OpenAI as *open weights* (anyone can download and
+   run it). Groq hosts a copy. No OpenAI account is involved and nothing is sent to OpenAI.
+
+**The LLM never touches the database.** An LLM can only read and write text. It *asks* for a
+tool to be run ("run this SQL"); *our code* decides whether to run it, runs it on our database
+(as the read-only user), and sends back the result. That's why the safety controls live in our
+code and database, not in the prompt.
+
+**Does it mix its own knowledge with our data?** The intended split:
+
+| LLM's training is used for | Our data is used for |
+|---|---|
+| understanding the question, F1 vocabulary ("Monza" = Italian GP, "pole" = P1 in qualifying) | **all facts**: results, numbers, what happened and why |
+| writing SQL, choosing tools, writing the answer | |
+
+That split is enforced by the system prompt ("answer using ONLY the results of your tools"), not
+technically, so some leakage is possible. The sparks question shows it working: the model knew the
+answer (titanium skid blocks) but said "I don't know" because the data doesn't cover it. Measuring
+whether answers contain *only* retrieved facts is called a **groundedness** check, a planned eval.
 
 ---
 
@@ -177,6 +225,7 @@ f1-rag/
 │   ├── embeddings.py           the embedding model (documents vs. queries)
 │   ├── llm.py                  LLM client (any OpenAI-compatible provider)
 │   ├── agent.py                THE ROUTER: system prompt, tool definitions, tool-calling loop
+│   ├── service.py              what the UI calls: answer cache, usage limits, query log
 │   ├── ask.py                  ask a question from the terminal
 │   ├── tools/
 │   │   ├── sql_tool.py         schema description for the LLM + safe query execution
@@ -187,6 +236,8 @@ f1-rag/
 │       ├── wikipedia.py        Wikipedia article fetcher (cache, rate limits)
 │       ├── chunking.py         article -> chunks
 │       └── load_text.py        fetch -> chunk -> embed -> store in pgvector
+├── tests/                      pytest: unit tests + SQL-safety integration tests (no LLM calls)
+├── .github/workflows/tests.yml CI: runs the tests on every push against Postgres + pgvector
 ├── evals/
 │   ├── questions.json          eval questions with verified answers
 │   ├── run_evals.py            runs them and prints the scores
@@ -211,6 +262,44 @@ Design notes:
   formats them back to `1:30.275` in answers.
 - **Upserts everywhere** (`INSERT ... ON CONFLICT DO UPDATE`) so ingestion is idempotent:
   re-running gives the same result, never duplicates.
+
+### Free-tier protection: cache, limits and logging (`f1rag/service.py`)
+
+The UI calls `answer_question()`, which wraps the agent:
+
+1. **Exact-match answer cache** (`answer_cache` table). The key is a hash of the model name plus
+   the *normalised* question (lowercase, punctuation and extra spaces removed), so
+   "How many WINS...??" and "how many wins..." share an answer. Cached answers cost 0 tokens
+   and still show their SQL and passages. *Why not a semantic cache* (matching similar
+   questions by embedding)? Because "wins in 2023" and "wins in 2024" have almost identical
+   embeddings but different answers: a semantic cache would confidently serve the wrong one.
+2. **Limits.** A *global daily token budget* (`DAILY_TOKEN_BUDGET`, default 180k of Groq's 200k)
+   protects the quota however many people use the app. A *per-session limit* (10 questions per
+   10 minutes) stops one person using it all. Streamlit has no logins, so "session" = browser
+   tab; a refresh gets a new one, which is why the global budget is the real safeguard.
+3. **Query log** (`query_log` table). Every question with tools used, latency, tokens and
+   whether it was cached. Useful queries:
+   `SELECT COUNT(*), AVG(latency_s), SUM(tokens) FROM query_log WHERE NOT cached;`
+
+The evals call `agent.ask()` directly, so they always measure the real system, never the cache.
+**After changing prompts, data or chunking, clear the cache** (`TRUNCATE answer_cache;`) or old
+answers will keep being served.
+
+### Tests and CI
+
+`tests/` holds tests that never call the LLM, so they're free, fast and deterministic:
+- **unit tests**: lap-time parsing, chunking rules, the eval grader, cache-key normalisation,
+  and the agent loop driven by a *fake* LLM client (scripted replies) to test tool calls, the
+  step-limit fallback and recovery from invalid tool calls;
+- **integration tests** (`test_sql_safety.py`): every safety layer against a real Postgres.
+  Skipped automatically if no database is reachable.
+
+**CI** (`.github/workflows/tests.yml`): on every push, GitHub starts a Linux machine plus a
+Postgres + pgvector container, installs the project, creates the schema and read-only role,
+and runs `pytest`. The badge at the top of the README shows the latest result.
+
+**Tests vs. evals:** tests check *code behaves as written* (deterministic, pass/fail). Evals
+measure *how good the AI system's answers are* (statistical, scored). You need both.
 
 ### Text-to-SQL safety layers
 
@@ -258,7 +347,8 @@ brew services run postgresql@18                # start Postgres (if it's not run
 
 streamlit run app.py                           # web UI at http://localhost:8501
 python -m f1rag.ask "Who won the 2019 German Grand Prix?"
-python -m evals.run_evals                      # full eval (a few minutes)
+python -m evals.run_evals                      # full eval (~16 min, ~100k tokens)
+pytest                                         # tests (no LLM, ~6 s)
 python -m evals.run_evals --only sql           # one category
 python -m evals.run_evals --ids vec-08 both-04 # specific questions
 python -m evals.run_evals --rescore evals/results/<file>.json   # re-grade a saved run, no LLM calls
@@ -272,8 +362,9 @@ psql -d f1rag                                  # explore the database by hand
 | Add seasons | `python -m f1rag.ingest.load_structured --start 2014 --end 2017` | `python -m f1rag.ingest.load_text` |
 | Change chunk size or strategy | edit `f1rag/ingest/chunking.py` | re-run `load_text` (replaces old chunks), then evals |
 | Change the LLM | set `LLM_MODEL` (and `LLM_BASE_URL`, `LLM_API_KEY`) in `.env` | run evals to compare |
+| Change reasoning effort | set `LLM_REASONING_EFFORT=low` (or medium/high) in `.env` | run evals: compare accuracy *and* tokens |
 | Change the embedding model | edit `MODEL_NAME` + `DIMENSIONS` in `embeddings.py` and `VECTOR(384)` in `schema.sql` | drop `text_chunks`, re-run `load_text`, evals |
-| Improve routing or answers | edit `SYSTEM_PROMPT` / tool descriptions in `agent.py` | run evals |
+| Improve routing or answers | edit `SYSTEM_PROMPT` / tool descriptions in `agent.py` | run evals, then `TRUNCATE answer_cache;` |
 | Add an eval question | add to `evals/questions.json` (verify the answer with SQL first!) | run evals |
 
 **Always re-run the evals after a change** and compare with the previous file in
@@ -315,6 +406,9 @@ psql -d f1rag                                  # explore the database by hand
 | **Grounding** | Making the LLM answer from supplied evidence rather than memory |
 | **Hallucination** | An LLM stating something false with confidence |
 | **Eval** | A scored test set for measuring an LLM system's quality |
+| **Reasoning model** | An LLM that "thinks" in hidden tokens before answering (gpt-oss); more thinking = more tokens |
+| **Answer cache** | Saved answers returned for repeated questions without calling the LLM |
+| **Groundedness** | Whether an answer contains only facts supported by the retrieved data |
 | **Idempotent** | Running something twice has the same effect as running it once |
 | **Upsert** | Insert a row, or update it if it already exists |
 | **Top-k** | The k best matches returned by a search (here k = 5) |

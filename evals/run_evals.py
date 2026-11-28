@@ -17,6 +17,7 @@ Metrics:
   routing   (recall) every needed tool was used. Missing one means missing information.
   exact     only the needed tools were used. Extra calls aren't wrong, but cost latency.
   retrieval the expected article was among the retrieved chunks.
+  evidence  the retrieved passages contain the facts needed (finer than retrieval).
   answer    the answer contains the key facts.
 
 Results are saved to evals/results/<timestamp>.json so runs can be compared over time.
@@ -24,6 +25,7 @@ Results are saved to evals/results/<timestamp>.json so runs can be compared over
 
 import argparse
 import json
+import os
 import re
 import time
 from datetime import datetime
@@ -49,6 +51,34 @@ def check_answer(text: str, must_contain: list[list[str]]) -> bool:
     return all(any(normalise(keyword) in text for keyword in group) for group in must_contain)
 
 
+def evidence_groups(question: dict) -> list[list[str]] | None:
+    """Keywords the retrieved passages must contain for the answer to be supportable.
+
+    For text questions that's the answer keywords themselves; "both" questions list only
+    their text-side facts under "evidence" (numbers come from SQL, not passages).
+    """
+    if "evidence" in question:
+        return question["evidence"]
+    if question["category"] == "vector" and "source" in question:
+        return question["must_contain"]
+    return None
+
+
+def replay_searches(record: dict) -> str:
+    """Re-run the record's vector searches and return the retrieved text.
+
+    Vector search is deterministic (same query + same corpus = same chunks), so this gives
+    exactly what the model saw, without any LLM calls. Only valid while the corpus is
+    unchanged since the run was made.
+    """
+    from f1rag.tools.vector_tool import search_text
+
+    return "\n".join(hit["content"]
+                     for call in record["tool_calls"] if call["name"] == "search_race_reports"
+                     for hit in search_text(call["arguments"].get("query", ""),
+                                            season=call["arguments"].get("season")))
+
+
 def score(question: dict, record: dict) -> dict:
     """Add the metric fields to a record (works on fresh and saved runs alike)."""
     needed, used = set(question["route"]), set(record["actual_route"])
@@ -57,6 +87,11 @@ def score(question: dict, record: dict) -> dict:
     record["answer_ok"] = check_answer(record["answer"], question["must_contain"])
     if "source" in question and "retrieved_titles" in record:
         record["retrieval_ok"] = question["source"] in record["retrieved_titles"]
+    groups = evidence_groups(question)
+    if groups and "tool_calls" in record:
+        # Finer than retrieval_ok: right article is not enough, the passages that were
+        # retrieved must contain the facts (the São Paulo "rain" miss passed retrieval_ok).
+        record["evidence_ok"] = check_answer(replay_searches(record), groups)
     return record
 
 
@@ -67,7 +102,7 @@ def run_question(question: dict) -> dict:
     return {
         "id": question["id"], "category": question["category"],
         "question": question["question"], "answer": answer.text,
-        "latency_s": round(answer.latency_s, 2),
+        "latency_s": round(answer.latency_s, 2), "tokens": answer.tokens,
         "actual_route": sorted({TOOL_TO_ROUTE.get(c.name, c.name) for c in answer.tool_calls}),
         "retrieved_titles": sorted({hit["title"] for c in answer.tool_calls
                                     if c.name == "search_race_reports"
@@ -81,15 +116,19 @@ def summarise(records: list[dict], model: str) -> None:
         rows = [r for r in rows if key in r]
         return f"{sum(r[key] for r in rows)}/{len(rows)}" if rows else "-"
 
-    print(f"\nModel: {model}")
-    print(f"{'category':<10}{'routing':>9}{'exact':>8}{'retrieval':>11}{'answer':>9}")
+    print(f"\nModel: {model}  reasoning effort: {os.getenv('LLM_REASONING_EFFORT') or 'default'}")
+    print(f"{'category':<10}{'routing':>9}{'exact':>8}{'retrieval':>11}{'evidence':>10}{'answer':>9}")
     for category in ["sql", "vector", "both", "all"]:
         rows = records if category == "all" else [r for r in records if r["category"] == category]
         if rows:
             print(f"{category:<10}{rate('route_ok', rows):>9}{rate('route_exact', rows):>8}"
-                  f"{rate('retrieval_ok', rows):>11}{rate('answer_ok', rows):>9}")
+                  f"{rate('retrieval_ok', rows):>11}{rate('evidence_ok', rows):>10}"
+                  f"{rate('answer_ok', rows):>9}")
     latencies = sorted(r["latency_s"] for r in records)
     print(f"median latency: {latencies[len(latencies) // 2]}s")
+    tokens = [r["tokens"] for r in records if "tokens" in r]
+    if tokens:
+        print(f"tokens: {sum(tokens):,} total, {sum(tokens) // len(tokens):,} per question")
 
 
 def main() -> None:
@@ -107,38 +146,48 @@ def main() -> None:
         summarise(records, saved["model"])
         return
 
-    from f1rag.llm import model_name
-
     from openai import RateLimitError
+
+    from f1rag.llm import model_name
 
     selected = [q for q in questions.values() if not args.only or q["category"] == args.only]
     if args.ids:
         selected = [q for q in selected if q["id"] in args.ids]
+
+    out_dir = EVAL_DIR / "results"
+    out_dir.mkdir(exist_ok=True)
+    out_file = out_dir / f"{datetime.now():%Y%m%d-%H%M%S}.json"
+    settings = {"model": model_name(),
+                "reasoning_effort": os.getenv("LLM_REASONING_EFFORT") or "default"}
     records = []
+
     for i, q in enumerate(selected, 1):
         try:
             record = score(q, run_question(q))
         except RateLimitError as exc:
-            # Free tiers also have a daily token cap. Stop cleanly and keep what we have,
-            # instead of crashing and losing every result so far.
-            print(f"Rate limit reached at {q['id']}, saving partial results.\n  {exc}")
+            # Free tiers also have a daily token cap: stop cleanly, keeping results so far.
+            print(f"Rate limit reached at {q['id']}, stopping.\n  {exc}")
             break
+        except Exception as exc:  # any other failure counts against the system, not the run
+            record = {"id": q["id"], "category": q["category"], "question": q["question"],
+                      "answer": "", "error": f"{exc.__class__.__name__}: {exc}",
+                      "latency_s": 0.0, "tokens": 0, "actual_route": [], "retrieved_titles": []}
+            record = score(q, record)
+            print(f"  error on {q['id']}: {record['error'][:150]}")
         records.append(record)
+        # Save after every question, so a crash never loses a whole run.
+        out_file.write_text(json.dumps({**settings, "records": records}, indent=2))
+
         marks = " ".join(f"{k.split('_')[0]}={'✓' if record[k] else '✗'}"
-                         for k in ("route_ok", "retrieval_ok", "answer_ok") if k in record)
+                         for k in ("route_ok", "retrieval_ok", "evidence_ok", "answer_ok")
+                         if k in record)
         print(f"[{i}/{len(selected)}] {q['id']}: {marks}  ({record['latency_s']}s)")
         if i < len(selected):
             time.sleep(SECONDS_BETWEEN_QUESTIONS)
 
-    if not records:
-        return
-    summarise(records, model_name())
-    out_dir = EVAL_DIR / "results"
-    out_dir.mkdir(exist_ok=True)
-    out_file = out_dir / f"{datetime.now():%Y%m%d-%H%M%S}.json"
-    out_file.write_text(json.dumps({"model": model_name(), "records": records}, indent=2))
-    print(f"saved {out_file.relative_to(EVAL_DIR.parent)}")
-
+    if records:
+        summarise(records, model_name())
+        print(f"saved {out_file.relative_to(EVAL_DIR.parent)}")
 
 if __name__ == "__main__":
     main()

@@ -1,5 +1,7 @@
 # F1 RAG
 
+[![tests](https://github.com/hassanhamid0/f1-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/hassanhamid0/f1-rag/actions/workflows/tests.yml)
+
 A hybrid Retrieval-Augmented Generation (RAG) system that answers natural-language questions
 about Formula 1 (2018-2025 seasons). An LLM **routes** each question to the right retrieval
 tool:
@@ -63,6 +65,17 @@ pgvector extension), so there is a single store to run and back up.
 in a loop (so it can use both, or retry a failed query), and answers only from tool results.
 Every tool call is recorded, so the UI shows its work and the evals can score routing.
 
+**App layer** (`f1rag/service.py`, `app.py`): the Streamlit UI shows the SQL and passages behind
+every answer, and charts ranking-style SQL results. Around the agent sit:
+- an **exact-match answer cache** (normalised question + model). A semantic cache was rejected
+  because "wins in 2023" and "wins in 2024" embed almost identically but have different answers;
+- a **global daily token budget** and a **per-session question limit**, protecting the LLM free
+  tier (cached answers are still served when the budget runs out);
+- a **query log** of tools used, latency, tokens and cache hits for every question.
+
+The agent also recovers from provider-rejected tool calls (e.g. a hallucinated tool name) by
+retrying with a correction note, and forces a final answer if it hits its step limit.
+
 ## Evaluation
 
 `evals/questions.json` holds questions with verified answers (stats answers were checked
@@ -70,6 +83,8 @@ against the database). `python -m evals.run_evals` measures:
 
 - **Routing accuracy**: did the router use the expected tool(s)?
 - **Retrieval hit rate**: for text questions, was the right article in the top 5 chunks?
+- **Evidence**: did the retrieved *passages* contain the facts the answer needs? Searches are
+  deterministic, so the runner replays the model's saved searches locally, at zero token cost.
 - **Answer accuracy**: does the answer contain the key facts?
 
 Results (29 questions, `gpt-oss-120b` on Groq, corpus of 1,918 chunks; two more questions
@@ -96,6 +111,13 @@ What the evals changed:
 - **The grader itself.** Keyword checks normalise Unicode dashes (an answer saying "safety‑car"
   with a non-breaking hyphen was wrongly marked as failing).
 
+### Tests
+
+`pytest` runs 29 unit and integration tests without calling the LLM: parsing, chunking, the eval
+grader, cache keys, the agent loop with a fake LLM client (tool calls, step-limit fallback,
+invalid-tool-call recovery), and every text-to-SQL safety layer against a real Postgres.
+GitHub Actions runs them on each push against a `pgvector/pgvector:pg18` service container.
+
 ## Running it locally
 
 Requirements: Python 3.12, PostgreSQL 18 with pgvector (`brew install postgresql@18 pgvector`),
@@ -114,6 +136,7 @@ python -m f1rag.ingest.load_text           # Wikipedia corpus + embeddings
 streamlit run app.py                       # web UI
 python -m f1rag.ask "Who won the 2021 Abu Dhabi Grand Prix?"   # or the terminal
 python -m evals.run_evals                  # evaluation
+pytest                                     # tests (pip install -r requirements-dev.txt)
 ```
 
 The LLM client uses the OpenAI-compatible API format, so switching provider (Groq, Gemini, ...)
