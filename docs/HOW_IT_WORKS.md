@@ -205,8 +205,10 @@ answer and the exact evidence the system saw, and lists unsupported claims:
   **every input must be quoted from the SQL part of the evidence**. Text claims must be quoted
   directly: when derivations from passages were allowed, the judge "derived" an invented detail
   from real but irrelevant sentences. (Inputs are verified; the arithmetic itself is not.)
-- Remaining limit: a verified quote proves the text *exists*, not that it fully *proves* the
-  claim (e.g. "dropped to the back of the field" was accepted from "emerging in 14th").
+- Remaining limits: a verified quote proves the text *exists*, not that it fully *proves* the
+  claim (e.g. "dropped to the back of the field" was accepted from "emerging in 14th"); and a
+  compound text claim supported by two separate passages gets flagged, because each text claim
+  gets one quote (allowing several would reopen the loophole above).
   So read the flagged claims rather than trusting the number alone. After reviewing every
   flag: default effort 27/29 grounded, low effort 28/31.
 - Run it with `python -m evals.judge evals/results/<run>.json` (writes `<run>.judge.json`).

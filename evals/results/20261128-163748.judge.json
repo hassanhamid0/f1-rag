@@ -1,0 +1,900 @@
+{
+  "judge_model": "qwen/qwen3.8-27b",
+  "verdicts": {
+    "sql-01": {
+      "claims": [
+        {
+          "claim": "Lewis Hamilton won 43 races between the 2018 and 2025 seasons",
+          "evidence_quote": null,
+          "derived_from": [
+            "count=43",
+            "WHERE r.driver_id = 'hamilton' AND r.position = 1 AND ra.season BETWEEN 2018 AND 2025"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-02": {
+      "claims": [
+        {
+          "claim": "Charles Leclerc took pole position at the 2024 Monaco Grand Prix",
+          "evidence_quote": null,
+          "derived_from": [
+            "race_id=258",
+            "driver_id=leclerc, first_name=Charles, last_name=Leclerc"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-03": {
+      "claims": [
+        {
+          "claim": "Red Bull Racing won the 2022 Constructors' Championship",
+          "evidence_quote": null,
+          "derived_from": [
+            "constructor_id=red_bull",
+            "ORDER BY position ASC LIMIT 1"
+          ]
+        },
+        {
+          "claim": "Red Bull Racing won with 759 points",
+          "evidence_quote": "points=759.00",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-04": {
+      "claims": [
+        {
+          "claim": "The 2020 Formula 1 season featured 17 races",
+          "evidence_quote": null,
+          "derived_from": [
+            "race_count=17"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-05": {
+      "claims": [
+        {
+          "claim": "Lando Norris earned his first Formula 1 victory at the Miami Grand Prix",
+          "evidence_quote": null,
+          "derived_from": [
+            "WHERE res.driver_id = 'norris' AND res.position = 1",
+            "ORDER BY r.race_date ASC",
+            "LIMIT 1",
+            "race_name=Miami Grand Prix"
+          ]
+        },
+        {
+          "claim": "The race was held on 5 May 2024",
+          "evidence_quote": "race_date=2024-05-05",
+          "derived_from": null
+        },
+        {
+          "claim": "The race was held at the Miami International Autodrome",
+          "evidence_quote": "circuit_name=Miami International Autodrome",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-06": {
+      "claims": [
+        {
+          "claim": "Max Verstappen had the most pole positions in the 2023 season",
+          "evidence_quote": null,
+          "derived_from": [
+            "WHERE r.season = 2023 AND q.position = 1",
+            "ORDER BY poles DESC",
+            "LIMIT 1",
+            "last_name=Verstappen"
+          ]
+        },
+        {
+          "claim": "Max Verstappen had 13 pole positions",
+          "evidence_quote": "poles=13",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-07": {
+      "claims": [
+        {
+          "claim": "Charles Leclerc finished 2nd in the 2022 drivers' championship",
+          "evidence_quote": "position=2",
+          "derived_from": null
+        },
+        {
+          "claim": "Charles Leclerc had 308 points",
+          "evidence_quote": "points=308.00",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-08": {
+      "claims": [
+        {
+          "claim": "Max Verstappen set the fastest lap at the 2023 British Grand Prix",
+          "evidence_quote": null,
+          "derived_from": [
+            "race_id=216, name=British Grand Prix, season=2023",
+            "driver_id=max_verstappen, fastest_lap_time_ms=90275",
+            "first_name=Max, last_name=Verstappen"
+          ]
+        },
+        {
+          "claim": "the time was 1:30.275",
+          "evidence_quote": null,
+          "derived_from": [
+            "fastest_lap_time_ms=90275"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-09": {
+      "claims": [
+        {
+          "claim": "Daniel Ricciardo won the 2018 Chinese Grand Prix",
+          "evidence_quote": "season=2018, name=Chinese Grand Prix",
+          "derived_from": null
+        },
+        {
+          "claim": "The 2018 Chinese Grand Prix was held on 15 April 2018",
+          "evidence_quote": "race_date=2018-04-15",
+          "derived_from": null
+        },
+        {
+          "claim": "The 2018 Chinese Grand Prix was held at Shanghai International Circuit",
+          "evidence_quote": "circuit_name=Shanghai International Circuit",
+          "derived_from": null
+        },
+        {
+          "claim": "Daniel Ricciardo won the 2018 Monaco Grand Prix",
+          "evidence_quote": "season=2018, name=Monaco Grand Prix",
+          "derived_from": null
+        },
+        {
+          "claim": "The 2018 Monaco Grand Prix was held on 27 May 2018",
+          "evidence_quote": "race_date=2018-05-27",
+          "derived_from": null
+        },
+        {
+          "claim": "The 2018 Monaco Grand Prix was held at Circuit de Monaco",
+          "evidence_quote": "circuit_name=Circuit de Monaco",
+          "derived_from": null
+        },
+        {
+          "claim": "Daniel Ricciardo won the 2021 Italian Grand Prix",
+          "evidence_quote": "season=2021, name=Italian Grand Prix",
+          "derived_from": null
+        },
+        {
+          "claim": "The 2021 Italian Grand Prix was held on 12 September 2021",
+          "evidence_quote": "race_date=2021-09-12",
+          "derived_from": null
+        },
+        {
+          "claim": "The 2021 Italian Grand Prix was held at Autodromo Nazionale di Monza",
+          "evidence_quote": "circuit_name=Autodromo Nazionale di Monza",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-10": {
+      "claims": [
+        {
+          "claim": "Mercedes won 15 races in the 2019 season",
+          "evidence_quote": null,
+          "derived_from": [
+            "mercedes_wins=15",
+            "WHERE ra.season = 2019 AND r.position = 1 AND c.name = 'Mercedes'"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-11": {
+      "claims": [
+        {
+          "claim": "Norris finished the 2025 season with 423 points",
+          "evidence_quote": "driver_id=norris, points=423.00",
+          "derived_from": null
+        },
+        {
+          "claim": "Verstappen had 421 points",
+          "evidence_quote": "driver_id=max_verstappen, points=421.00",
+          "derived_from": null
+        },
+        {
+          "claim": "a gap of 2 points",
+          "evidence_quote": null,
+          "derived_from": [
+            "driver_id=norris, points=423.00",
+            "driver_id=max_verstappen, points=421.00"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-12": {
+      "claims": [
+        {
+          "claim": "Lewis Hamilton won two races in the 2024 season",
+          "evidence_quote": null,
+          "derived_from": [
+            "race_id=262, name=British Grand Prix, season=2024, position=1, points=25.00",
+            "race_id=264, name=Belgian Grand Prix, season=2024, position=1, points=25.00"
+          ]
+        },
+        {
+          "claim": "Lewis Hamilton won the British Grand Prix",
+          "evidence_quote": "name=British Grand Prix, season=2024, position=1",
+          "derived_from": null
+        },
+        {
+          "claim": "Lewis Hamilton won the Belgian Grand Prix",
+          "evidence_quote": "name=Belgian Grand Prix, season=2024, position=1",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-13": {
+      "claims": [
+        {
+          "claim": "Oscar Piastri won 2 races in the 2024 season",
+          "evidence_quote": null,
+          "derived_from": [
+            "count=2"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-01": {
+      "claims": [
+        {
+          "claim": "Haas driver Romain Grosjean clipped Daniil Kvyat\u2019s AlphaTauri on the straight after turn 3.",
+          "evidence_quote": "Haas driver Romain Grosjean clipped the AlphaTauri AT01 of Daniil Kvyat on the straight after turn 3",
+          "derived_from": null
+        },
+        {
+          "claim": "The contact sent Grosjean\u2019s car into the track-side crash barrier at about 192 km/h (119 mph).",
+          "evidence_quote": "causing Grosjean's car to ricochet into the trackside crash barrier. Grosjean impacted the barrier travelling at 192 km/h (119 mph)",
+          "derived_from": null
+        },
+        {
+          "claim": "The impact split the car in two, ignited a fire and caused the race to be suspended for 80 minutes.",
+          "evidence_quote": "resulted in his Haas VF-20 splitting in two and catching fire. The race was suspended for eighty minutes",
+          "derived_from": null
+        },
+        {
+          "claim": "Grosjean escaped with second-degree burns to his hands, largely thanks to the halo device.",
+          "evidence_quote": "Grosjean escaped with second degree burns on his hands. The halo device of the driver's compartment was thus credited for saving Grosjean",
+          "derived_from": null
+        },
+        {
+          "claim": "Grosjean missed the remainder of the season.",
+          "evidence_quote": "Grosjean did not participate in the final two races of the season due to his injuries",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [
+        "Grosjean escaped with second-degree burns to his hands, largely thanks to the halo device."
+      ],
+      "grounded": false
+    },
+    "vec-02": {
+      "claims": [
+        {
+          "claim": "Lewis Hamilton tested positive for the coronavirus prior to the Sakhir Grand Prix",
+          "evidence_quote": "Lewis Hamilton tested positive for the coronavirus prior to the Sakhir Grand Prix",
+          "derived_from": null
+        },
+        {
+          "claim": "Lewis Hamilton was declared unfit to participate in accordance with Bahrain and FIA protocols",
+          "evidence_quote": "in accordance with Bahrain and FIA protocols, he was declared unfit to participate",
+          "derived_from": null
+        },
+        {
+          "claim": "George Russell replaced Lewis Hamilton at Mercedes for the 2020 Sakhir Grand Prix",
+          "evidence_quote": "Williams driver and Mercedes prot\u00e9g\u00e9 Russell replaced Hamilton",
+          "derived_from": null
+        },
+        {
+          "claim": "Jack Aitken replaced Russell at Williams",
+          "evidence_quote": "Jack Aitken, who had been competing in Formula 2, replaced Russell at Williams",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-03": {
+      "claims": [
+        {
+          "claim": "The 2021 Belgian Grand Prix was stopped after only a few laps because the weather was so wet that visibility was extremely poor and the track was deemed unsafe.",
+          "evidence_quote": "ended during the third lap due to wet conditions",
+          "derived_from": null
+        },
+        {
+          "claim": "After more than three hours of delays, the race finally started behind the safety car",
+          "evidence_quote": "After over three hours of delays... race officially commenced from the pit lane",
+          "derived_from": null
+        },
+        {
+          "claim": "Two laps were completed under the safety car to satisfy the FIA\u2019s two\u2011lap rule for awarding points",
+          "evidence_quote": "two more laps were completed under the safety car... allowed for the results to be classified and half points to be awarded",
+          "derived_from": null
+        },
+        {
+          "claim": "The race was then red\u2011flagged on the third lap",
+          "evidence_quote": "red flag stopped the race on lap three",
+          "derived_from": null
+        },
+        {
+          "claim": "Because less than 75 % of the scheduled distance had been covered, the results were taken from the end of lap 1 and half points were awarded",
+          "evidence_quote": "results be taken from the end of lap one, with half points given... as less than 75% of the originally scheduled race distance had been completed",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-04": {
+      "claims": [
+        {
+          "claim": "Race director Michael Masi allowed only the cars between the two title contenders to unlap themselves.",
+          "evidence_quote": "decisions to allow only the cars between the two title contenders to unlap themselves",
+          "derived_from": null
+        },
+        {
+          "claim": "Race director Michael Masi prematurely ended the safety car period.",
+          "evidence_quote": "to prematurely end the safety car period",
+          "derived_from": null
+        },
+        {
+          "claim": "Verstappen overtook Hamilton on the final lap after a controversial safety car restart.",
+          "evidence_quote": "Verstappen overtook Hamilton on the final lap after a controversial safety car restart",
+          "derived_from": null
+        },
+        {
+          "claim": "Verstappen won the Drivers' Championship.",
+          "evidence_quote": "Verstappen clinching his maiden Drivers' title",
+          "derived_from": null
+        },
+        {
+          "claim": "The decisions were seen as inconsistent with usual race procedures.",
+          "evidence_quote": "inconsistent with usual race procedures",
+          "derived_from": null
+        },
+        {
+          "claim": "The decisions sparked a wide debate over whether they were influenced by the championship battle.",
+          "evidence_quote": "sparked a wide debate on whether it was influenced by the closeness of the championship battle",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-05": {
+      "claims": [
+        {
+          "claim": "Charles Leclerc crashed heavily at the Parabolica corner after the first restart.",
+          "evidence_quote": "Charles Leclerc crashed heavily after the restart in the Parabolica corner",
+          "derived_from": null
+        },
+        {
+          "claim": "His car lost rear grip.",
+          "evidence_quote": "as the car lost its rear end",
+          "derived_from": null
+        },
+        {
+          "claim": "The car went into the gravel.",
+          "evidence_quote": "entered the gravel trap",
+          "derived_from": null
+        },
+        {
+          "claim": "The car hit the tyre barriers.",
+          "evidence_quote": "collided with the barrier",
+          "derived_from": null
+        },
+        {
+          "claim": "The incident caused extensive damage to the barriers.",
+          "evidence_quote": "significantly damaging the tyre barriers",
+          "derived_from": null
+        },
+        {
+          "claim": "A red-flag period was required to allow repairs to the tyre barriers.",
+          "evidence_quote": "red flags were brought out shortly afterwards to suspend the race to allow repairs to be made to the tyre barriers",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-06": {
+      "claims": [
+        {
+          "claim": "Lewis Hamilton was penalised because he entered the pit lane after it had been closed during the safety-car period that followed Kevin Magnussen\u2019s stranded Haas.",
+          "evidence_quote": "Both Hamilton and Antonio Giovinazzi made a pit stop shortly after the safety car had been deployed despite the pit lane being closed.",
+          "derived_from": null
+        },
+        {
+          "claim": "The stewards handed Hamilton a 10-second stop-and-go penalty.",
+          "evidence_quote": "They were both given 10-second stop-and-go penalties for this infraction",
+          "derived_from": null
+        },
+        {
+          "claim": "Hamilton was given two licence penalty points.",
+          "evidence_quote": "Hamilton was given two penalty points on his FIA Super Licence as a result",
+          "derived_from": null
+        },
+        {
+          "claim": "The penalty dropped him from the lead and handed the victory to Pierre Gasly.",
+          "evidence_quote": "Lewis Hamilton, who led the race until this point, was given a penalty for entering the pit lane when it was closed, passing the lead to Gasly",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-07": {
+      "claims": [
+        {
+          "claim": "George Russell was disqualified",
+          "evidence_quote": "George Russell of Mercedes initially won, but was disqualified after the race",
+          "derived_from": null
+        },
+        {
+          "claim": "his Mercedes was 1.5 kg under the 798 kg minimum weight limit",
+          "evidence_quote": "his car was 1.5 kg (3.3 lb) under the 798 kg (1,759 lb) minimum weight",
+          "derived_from": null
+        },
+        {
+          "claim": "Lewis Hamilton was promoted to the victory",
+          "evidence_quote": "Lewis Hamilton inherited the victory",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-08": {
+      "claims": [
+        {
+          "claim": "Charles Leclerc won the 2024 Italian Grand Prix",
+          "evidence_quote": "The 53-lap race was won by Charles Leclerc of Ferrari",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc utilised a one-stop strategy",
+          "evidence_quote": "who utilised a one-stop strategy",
+          "derived_from": null
+        },
+        {
+          "claim": "14 drivers started on medium tyres",
+          "evidence_quote": "Fourteen drivers started on medium tyres",
+          "derived_from": null
+        },
+        {
+          "claim": "Six drivers started on the hard compound",
+          "evidence_quote": "with the remaining six choosing the hard compound",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc stopped early to run the hard tyres",
+          "evidence_quote": "Leclerc stopped early to run the hard tyres",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc initially criticised the decision on team radio",
+          "evidence_quote": "a decision he initially criticised on team radio",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc was shifted into first place following stops for other drivers",
+          "evidence_quote": "he was shifted into first place following stops for other drivers",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc ran the tyres to the end",
+          "evidence_quote": "ended up running the tyres to the end",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc's victory marked his seventh career win",
+          "evidence_quote": "Leclerc's victory marked his seventh career win",
+          "derived_from": null
+        },
+        {
+          "claim": "It was Ferrari's first win at Monza since 2019",
+          "evidence_quote": "Ferrari's first win at their home race since 2019",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc finished in 1st place",
+          "evidence_quote": "position=1",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc scored 25 points",
+          "evidence_quote": "points=25.00",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc's race time was 4480727 ms",
+          "evidence_quote": "race_time_ms=4480727",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-09": {
+      "claims": [
+        {
+          "claim": "Charles Leclerc started from pole",
+          "evidence_quote": "Charles Leclerc took pole in front of Carlos Sainz Jr. and Sergio P\u00e9rez.",
+          "derived_from": null
+        },
+        {
+          "claim": "The team called both Ferraris into the pits on lap 21",
+          "evidence_quote": "On lap 21, race leader Sainz was instructed to pit... both Ferrari cars pitted",
+          "derived_from": null
+        },
+        {
+          "claim": "They changed from wet to hard slicks",
+          "evidence_quote": "Sainz and Leclerc switching to the hard tyre",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc entered the pit lane just after his teammate Carlos Sainz",
+          "evidence_quote": "Due to Leclerc pitting immediately after Sainz",
+          "derived_from": null
+        },
+        {
+          "claim": "His stop was delayed by the servicing of Sainz\u2019s car",
+          "evidence_quote": "causing a delay to his servicing",
+          "derived_from": null
+        },
+        {
+          "claim": "His stop was delayed by lapped traffic (Albon and Latifi) on the out-lap",
+          "evidence_quote": "lapped cars of Alexander Albon and Latifi on their out lap",
+          "derived_from": null
+        },
+        {
+          "claim": "Leclerc fell from the lead to fourth place",
+          "evidence_quote": "Leclerc fell back to fourth behind Verstappen",
+          "derived_from": null
+        },
+        {
+          "claim": "Red Bull\u2019s Max Verstappen overtook him",
+          "evidence_quote": "Leclerc fell back to fourth behind Verstappen",
+          "derived_from": null
+        },
+        {
+          "claim": "Sergio P\u00e9rez overtook him",
+          "evidence_quote": "Leclerc fell back to fourth behind Verstappen",
+          "derived_from": null
+        },
+        {
+          "claim": "Ferrari lost track position to the Red Bull over-cut",
+          "evidence_quote": "Red Bull's overcut succeeding",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-10": {
+      "claims": [
+        {
+          "claim": "Max Verstappen qualified 12th for the 2024 S\u00e3o Paulo Grand Prix",
+          "evidence_quote": "position=12, last_name=Verstappen",
+          "derived_from": null
+        },
+        {
+          "claim": "he started the race from 17th on the grid",
+          "evidence_quote": "position=1, grid=17, last_name=Verstappen",
+          "derived_from": null
+        },
+        {
+          "claim": "He received a five-place grid penalty",
+          "evidence_quote": "started 17th after being handed a five-place grid penalty",
+          "derived_from": null
+        },
+        {
+          "claim": "because Red Bull exceeded his allocation of power-unit components",
+          "evidence_quote": "exceeding his allocation of power unit components",
+          "derived_from": null
+        },
+        {
+          "claim": "which forced him to drop from his 12th-place qualifying slot to 17th for the start",
+          "evidence_quote": null,
+          "derived_from": [
+            "position=12, last_name=Verstappen",
+            "position=1, grid=17, last_name=Verstappen"
+          ]
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-01": {
+      "claims": [
+        {
+          "claim": "Lewis Hamilton finished second at the 2021 Abu Dhabi Grand Prix.",
+          "evidence_quote": "position=2",
+          "derived_from": null
+        },
+        {
+          "claim": "Lewis Hamilton scored 18 points.",
+          "evidence_quote": "points=18.00",
+          "derived_from": null
+        },
+        {
+          "claim": "The result was controversial due to a disputed safety-car procedure.",
+          "evidence_quote": "controversial safety car restart",
+          "derived_from": null
+        },
+        {
+          "claim": "Race director Michael Masi handled the safety car.",
+          "evidence_quote": "race director Michael Masi's handling of the safety car",
+          "derived_from": null
+        },
+        {
+          "claim": "Masi allowed only the lapped cars between the leader (Hamilton) and the second-placed Max Verstappen to un-lap themselves.",
+          "evidence_quote": null,
+          "derived_from": null
+        },
+        {
+          "claim": "The race was restarted for a single-lap sprint.",
+          "evidence_quote": null,
+          "derived_from": null
+        },
+        {
+          "claim": "Verstappen passed Hamilton on that final lap.",
+          "evidence_quote": "Verstappen overtook Hamilton on the final lap",
+          "derived_from": null
+        },
+        {
+          "claim": "Verstappen clinched the Drivers' Championship.",
+          "evidence_quote": "Verstappen clinching his maiden Drivers' title",
+          "derived_from": null
+        },
+        {
+          "claim": "Many observers said the handling of the safety-car period was inconsistent with the FIA's own rules.",
+          "evidence_quote": "inconsistent with usual race procedures",
+          "derived_from": null
+        },
+        {
+          "claim": "Mercedes protested the outcome.",
+          "evidence_quote": "Mercedes immediately protested the race result",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [
+        "Masi allowed only the lapped cars between the leader (Hamilton) and the second-placed Max Verstappen to un-lap themselves.",
+        "The race was restarted for a single-lap sprint."
+      ],
+      "grounded": false
+    },
+    "both-02": {
+      "claims": [
+        {
+          "claim": "Lewis Hamilton was classified as the winner of the 2024 Belgian Grand Prix.",
+          "evidence_quote": "first_name=Lewis, last_name=Hamilton, position=1",
+          "derived_from": null
+        },
+        {
+          "claim": "George Russell crossed the line first.",
+          "evidence_quote": "George Russell of Mercedes initially won",
+          "derived_from": null
+        },
+        {
+          "claim": "George Russell was disqualified.",
+          "evidence_quote": "was disqualified after the race",
+          "derived_from": null
+        },
+        {
+          "claim": "The reason for disqualification was his car being 1.5 kg under the minimum weight limit.",
+          "evidence_quote": "his car was 1.5 kg (3.3 lb) under the 798 kg (1,759 lb) minimum weight",
+          "derived_from": null
+        },
+        {
+          "claim": "Hamilton inherited the victory.",
+          "evidence_quote": "Lewis Hamilton inherited the victory",
+          "derived_from": null
+        },
+        {
+          "claim": "It was his second win of the season.",
+          "evidence_quote": "his second of the season",
+          "derived_from": null
+        },
+        {
+          "claim": "Hamilton's race time was 4797566 ms.",
+          "evidence_quote": "race_time_ms=4797566",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-03": {
+      "claims": [
+        {
+          "claim": "George Russell finished 9th at the 2020 Sakhir Grand Prix",
+          "evidence_quote": "position=9",
+          "derived_from": null
+        },
+        {
+          "claim": "George Russell earned 3 points",
+          "evidence_quote": "points=3.00",
+          "derived_from": null
+        },
+        {
+          "claim": "He had taken the lead",
+          "evidence_quote": "longtime race leader George Russell",
+          "derived_from": null
+        },
+        {
+          "claim": "A Mercedes tyre-mix-up forced an early pit stop",
+          "evidence_quote": "tyre mix-up by Mercedes",
+          "derived_from": null
+        },
+        {
+          "claim": "On lap 78 his car suffered a rear-left tyre puncture",
+          "evidence_quote": "On lap 78, Russell's car suffered a rear left tyre puncture",
+          "derived_from": null
+        },
+        {
+          "claim": "The puncture dropped him to 14th",
+          "evidence_quote": "Emerging in 14th position",
+          "derived_from": null
+        },
+        {
+          "claim": "He fought back to ninth on fresh soft tyres",
+          "evidence_quote": "fight back up to ninth on his new soft tyres",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-04": {
+      "claims": [
+        {
+          "claim": "Max Verstappen won the 2024 S\u00e3o Paulo Grand Prix",
+          "evidence_quote": "position=1",
+          "derived_from": [
+            "race_id=271, name=S\u00e3o Paulo Grand Prix, grid=17, position=1, points=26.00"
+          ]
+        },
+        {
+          "claim": "Max Verstappen started 17th on the grid",
+          "evidence_quote": "grid=17",
+          "derived_from": [
+            "race_id=271, name=S\u00e3o Paulo Grand Prix, grid=17, position=1, points=26.00"
+          ]
+        },
+        {
+          "claim": "He had been handed a five-place grid penalty for exceeding his power-unit allocation",
+          "evidence_quote": "started 17th after being handed a five-place grid penalty for exceeding his allocation of power unit components",
+          "derived_from": null
+        },
+        {
+          "claim": "The race was run in rainy, wet-track conditions",
+          "evidence_quote": "The race was held in rainy conditions on a wet track",
+          "derived_from": null
+        },
+        {
+          "claim": "All cars were on intermediate or full-wet tyres",
+          "evidence_quote": "All cars used intermediate wet or full wet tyres",
+          "derived_from": null
+        },
+        {
+          "claim": "The event was described as a \u201ctricky-conditions\u201d wet-weather race",
+          "evidence_quote": "The wet-weather race was won by Max Verstappen",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-05": {
+      "claims": [
+        {
+          "claim": "Max Verstappen earned 12.5 championship points for winning the 2021 Belgian Grand Prix.",
+          "evidence_quote": "points=12.50, position=1",
+          "derived_from": null
+        },
+        {
+          "claim": "The race was stopped after only three laps because of extremely wet conditions.",
+          "evidence_quote": "ended during the third lap due to wet conditions",
+          "derived_from": null
+        },
+        {
+          "claim": "Only the first lap was counted for the official result.",
+          "evidence_quote": "results be taken from the end of lap one",
+          "derived_from": null
+        },
+        {
+          "claim": "Less than 75% of the scheduled distance was completed.",
+          "evidence_quote": "less than 75% of the originally scheduled race distance had been completed",
+          "derived_from": null
+        },
+        {
+          "claim": "The FIA\u2019s sporting regulations required that half points be awarded to the drivers who finished in the top ten.",
+          "evidence_quote": "half points given to drivers who finished in the top 10 positions",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-06": {
+      "claims": [
+        {
+          "claim": "Sergio P\u00e9rez won the 2022 Monaco Grand Prix",
+          "evidence_quote": "first_name=Sergio, last_name=P\u00e9rez, position=1",
+          "derived_from": null
+        },
+        {
+          "claim": "Charles Leclerc had taken pole",
+          "evidence_quote": "Charles Leclerc took pole",
+          "derived_from": null
+        },
+        {
+          "claim": "a strategic mistake during the race caused him to lose the lead",
+          "evidence_quote": "Leclerc lost the race lead to strategy error",
+          "derived_from": null
+        },
+        {
+          "claim": "fall back to fourth place",
+          "evidence_quote": "dropped down to fourth place",
+          "derived_from": null
+        },
+        {
+          "claim": "he described as \u201ca freaking disaster\u201d",
+          "evidence_quote": "Leclerc described the race as \"a freaking disaster\"",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-11": {
+      "claims": [
+        {
+          "claim": "Romain Grosjean's car split in two and caught fire at the 2020 Bahrain Grand Prix",
+          "evidence_quote": "resulted in his Haas VF-20 splitting in two and catching fire",
+          "derived_from": null
+        }
+      ],
+      "unsupported_claims": [],
+      "grounded": true
+    }
+  }
+}
