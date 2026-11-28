@@ -1,0 +1,34 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "reasoning_effort": "default",
+  "records": [
+    {
+      "id": "vec-04",
+      "category": "vector",
+      "question": "Why was the end of the 2021 Abu Dhabi Grand Prix controversial?",
+      "answer": "The race ended under a safety\u2011car period that was handled differently from the usual procedure.  \n\n* After a crash on lap\u202f48, the safety car was deployed. When the track was cleared, race director **Michael\u202fMasi** let only the two cars directly ahead of the title\u2011contenders (the lapped cars between Hamilton and Verstappen) un\u2011lap themselves, while the other lapped cars stayed behind the safety car.  \n* He then **ended the safety\u2011car period a lap early**, allowing the race to restart for just one final lap. This gave Verstappen, who had pitted for fresh soft tyres, a chance to overtake Hamilton on the last lap and win the championship.  \n\nThese decisions were seen as inconsistent with the FIA\u2019s standard safety\u2011car rules and sparked a debate over whether the race director had unfairly influenced the outcome.  \n\nSource: 2021 Abu Dhabi Grand Prix (Wikipedia) \u2013 \u201cControversies surrounding safety car period\u201d.",
+      "latency_s": 9.88,
+      "tokens": 3615,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Abu Dhabi Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Abu Dhabi Grand Prix controversy ending",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": false
+    }
+  ]
+}
