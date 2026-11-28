@@ -45,5 +45,8 @@ jobs:
           # Locally the role logs in without a password; the Docker image requires one.
           psql "$DATABASE_URL" -c "ALTER ROLE f1rag_reader PASSWORD 'reader'"
 
+      - name: Lint
+        run: ruff check .
+
       - name: Run tests
         run: pytest -v

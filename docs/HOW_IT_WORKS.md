@@ -340,7 +340,7 @@ answers will keep being served.
 
 **CI** (`.github/workflows/tests.yml`): on every push, GitHub starts a Linux machine plus a
 Postgres + pgvector container, installs the project, creates the schema and read-only role,
-and runs `pytest`. The badge at the top of the README shows the latest result.
+runs the `ruff` linter, then `pytest`. The badge at the top of the README shows the latest result.
 
 **Tests vs. evals:** tests check *code behaves as written* (deterministic, pass/fail). Evals
 measure *how good the AI system's answers are* (statistical, scored). You need both.
@@ -394,6 +394,7 @@ streamlit run app.py                           # web UI at http://localhost:8501
 python -m f1rag.ask "Who won the 2019 German Grand Prix?"
 python -m evals.run_evals                      # full eval (~16 min, ~100k tokens)
 pytest                                         # tests (no LLM, ~6 s)
+ruff check .                                   # lint (style + likely bugs)
 python -m evals.run_evals --only sql           # one category
 python -m evals.run_evals --ids vec-08 both-04 # specific questions
 python -m evals.run_evals --rescore evals/results/<file>.json   # re-grade a saved run, no LLM calls

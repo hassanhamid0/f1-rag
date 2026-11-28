@@ -34,7 +34,8 @@ def chunks(monkeypatch):
     query_vector = unit(0)
     near = query_vector + 0.05 * unit(1)       # semantically close, no keyword match
     far = unit(2)                              # semantically far, but has the rare keyword
-    rows = [("Test > Race: the leaders pitted together under the safety car.", near / np.linalg.norm(near)),
+    rows = [("Test > Race: the leaders pitted together under the safety car.",
+             near / np.linalg.norm(near)),
             ("Test > Protest: Mercedes protested after lapped cars were told to unlap.", far)]
     monkeypatch.setattr(vector_tool, "embed_query", lambda q: query_vector)
     with psycopg.connect(get_database_url(), autocommit=True) as conn:
@@ -49,7 +50,8 @@ def chunks(monkeypatch):
 
 
 def test_vector_only_ranks_the_keyword_match_last(chunks):
-    hits = vector_tool.search_text("why did Mercedes protest the unlap", season=SEASON, mode="vector")
+    hits = vector_tool.search_text("why did Mercedes protest the unlap", season=SEASON,
+                                   mode="vector")
     assert "unlap" in hits[-1]["content"]
 
 

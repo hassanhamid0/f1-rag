@@ -63,7 +63,8 @@ def check_limits(conn, session_id: str) -> None:
 
     budget = int(os.getenv("DAILY_TOKEN_BUDGET", DEFAULT_DAILY_TOKEN_BUDGET))
     used = conn.execute(
-        "SELECT COALESCE(SUM(tokens), 0) FROM query_log WHERE asked_at > now() - interval '24 hours'"
+        "SELECT COALESCE(SUM(tokens), 0) FROM query_log "
+        "WHERE asked_at > now() - interval '24 hours'"
     ).fetchone()[0]
     if used >= budget:
         raise LimitReached("The app has used its free daily LLM allowance. "
@@ -74,7 +75,8 @@ def answer_question(question: str, session_id: str) -> tuple[Answer, bool]:
     """Return (answer, came_from_cache). Raises LimitReached if a usage limit applies."""
     key = cache_key(question)
     with connect(autocommit=True) as conn:
-        row = conn.execute("SELECT answer FROM answer_cache WHERE cache_key = %s", (key,)).fetchone()
+        row = conn.execute("SELECT answer FROM answer_cache WHERE cache_key = %s",
+                           (key,)).fetchone()
         if row:
             answer, cached = _from_json(row[0]), True
         else:

@@ -2,3 +2,12 @@
 pythonpath = ["."]
 testpaths = ["tests"]
 markers = ["db: needs a Postgres database with the f1rag schema (skipped if unavailable)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes (unused/undefined names), import sorting, bugbear (likely bugs),
+# pyupgrade (modern syntax)
+select = ["E", "F", "I", "B", "UP"]

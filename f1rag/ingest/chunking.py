@@ -14,7 +14,7 @@ Strategy ("structure-aware chunking"):
 import re
 from dataclasses import dataclass
 
-MAX_CHARS = 1200  # about 250-300 tokens: specific enough to match a question, big enough for context
+MAX_CHARS = 1200  # ~250-300 tokens: specific enough to match a question, big enough for context
 MIN_CHARS = 80    # ignore fragments like empty headings or leftover table captions
 MIN_SECTION_CHARS = 400  # shorter sections are merged into the next one
 

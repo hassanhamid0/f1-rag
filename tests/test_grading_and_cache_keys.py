@@ -19,7 +19,8 @@ def test_grader_any_keyword_in_a_group_is_enough():
 
 
 def test_question_normalisation():
-    assert service.normalise_question("  How many WINS did Max get?? ") == "how many wins did max get"
+    normalised = service.normalise_question("  How many WINS did Max get?? ")
+    assert normalised == "how many wins did max get"
 
 
 def test_equivalent_questions_share_a_cache_key():
@@ -34,7 +35,8 @@ def test_cache_key_depends_on_model(monkeypatch):
 
 def test_different_seasons_never_share_a_cache_key():
     # The reason we use exact-match, not semantic, caching.
-    assert service.cache_key("Verstappen wins in 2023?") != service.cache_key("Verstappen wins in 2024?")
+    key_2023 = service.cache_key("Verstappen wins in 2023?")
+    assert key_2023 != service.cache_key("Verstappen wins in 2024?")
 
 
 def test_judge_quote_verification():

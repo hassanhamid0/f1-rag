@@ -68,7 +68,8 @@ def _get_races(path: str, rows_key: str) -> list[dict]:
     for page in _get_all_pages(path):
         for race in page["RaceTable"]["Races"]:
             if race["round"] in races_by_round:
-                races_by_round[race["round"]].setdefault(rows_key, []).extend(race.get(rows_key, []))
+                existing = races_by_round[race["round"]]
+                existing.setdefault(rows_key, []).extend(race.get(rows_key, []))
             else:
                 races_by_round[race["round"]] = race
     return sorted(races_by_round.values(), key=lambda r: int(r["round"]))

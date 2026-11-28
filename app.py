@@ -61,7 +61,8 @@ def ranking_chart(result: dict) -> alt.Chart | None:
 def show_work(answer: Answer, cached: bool) -> None:
     """Expandable panel showing which tools ran, with what input, and what came back."""
     tools = ", ".join(sorted(answer.tools_used)) or "none"
-    cost = "cached answer, 0 tokens" if cached else f"{answer.latency_s:.1f}s · {answer.tokens:,} tokens"
+    cost = ("cached answer, 0 tokens" if cached
+            else f"{answer.latency_s:.1f}s · {answer.tokens:,} tokens")
     with st.expander(f"How I answered this: {tools} · {cost}"):
         for call in answer.tool_calls:
             if call.name == "query_database":
@@ -71,7 +72,7 @@ def show_work(answer: Answer, cached: bool) -> None:
                     chart = ranking_chart(call.result)
                     if chart is not None:
                         st.altair_chart(chart, use_container_width=True)
-                    st.dataframe([dict(zip(call.result["columns"], row))
+                    st.dataframe([dict(zip(call.result["columns"], row, strict=True))
                                   for row in call.result["rows"]])
                 else:
                     st.error(call.result)
@@ -109,7 +110,8 @@ if question:
             st.warning(str(exc))
             st.stop()
         except openai.APIError as exc:  # rate limits, rejected tool calls, provider outages
-            st.error(f"The language model request failed, please try again. ({exc.__class__.__name__})")
+            st.error("The language model request failed, please try again. "
+                     f"({exc.__class__.__name__})")
             st.stop()
         st.write(answer.text)
         show_work(answer, cached)

@@ -80,11 +80,13 @@ def rebuild_evidence(record: dict, retrieval: str) -> str:
             result = run_sql(args.get("sql", ""))
             # One "column=value" line per row, so the judge can quote results verbatim
             # (quotes from a JSON layout like "points": ["3.00"] never match the text).
-            rows = [", ".join(f"{c}={v}" for c, v in zip(result.get("columns", []), row))
+            columns = result.get("columns", [])
+            rows = [", ".join(f"{c}={v}" for c, v in zip(columns, row, strict=True))
                     for row in result.get("rows", [])]
             parts.append(f"[SQL] {args.get('sql', '')}\n" + ("\n".join(rows) or str(result)))
         elif call["name"] == "search_race_reports":
-            for hit in search_text(args.get("query", ""), season=args.get("season"), mode=retrieval):
+            hits = search_text(args.get("query", ""), season=args.get("season"), mode=retrieval)
+            for hit in hits:
                 parts.append(f"[PASSAGE] {hit['content']}")
     return "\n\n".join(parts) or "(no tools were used)"
 
@@ -115,7 +117,8 @@ def main() -> None:
     args = parser.parse_args()
 
     run = json.loads(args.run.read_text())
-    records = [r for r in run["records"] if r.get("answer") and (not args.ids or r["id"] in args.ids)]
+    records = [r for r in run["records"]
+               if r.get("answer") and (not args.ids or r["id"] in args.ids)]
     # Targeted runs (--ids) go to a separate file so they never overwrite a full judgement.
     out = args.run.with_name(args.run.stem + (".judge-ids.json" if args.ids else ".judge.json"))
     verdicts = {}
@@ -136,7 +139,8 @@ def main() -> None:
             print(f"[{i}/{len(records)}] {record['id']}: judge error ({verdict['error'][:120]})")
         else:
             claims = "; ".join(verdict["unsupported_claims"])[:200]
-            print(f"[{i}/{len(records)}] {record['id']}: grounded={'✓' if verdict['grounded'] else '✗'}"
+            mark = "✓" if verdict["grounded"] else "✗"
+            print(f"[{i}/{len(records)}] {record['id']}: grounded={mark}"
                   + (f"  unsupported: {claims}" if claims else ""))
         if i < len(records):
             time.sleep(JUDGE_PAUSE_SECONDS)
@@ -144,7 +148,8 @@ def main() -> None:
     judged = [v for v in verdicts.values() if v["grounded"] is not None]
     if judged:
         errors = len(verdicts) - len(judged)
-        print(f"\nJudge: {JUDGE_MODEL}  grounded: {sum(v['grounded'] for v in judged)}/{len(judged)}"
+        grounded = sum(v["grounded"] for v in judged)
+        print(f"\nJudge: {JUDGE_MODEL}  grounded: {grounded}/{len(judged)}"
               + (f"  ({errors} judge errors excluded)" if errors else ""))
         print(f"saved {out}")
 

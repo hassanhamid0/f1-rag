@@ -57,7 +57,7 @@ def main() -> None:
                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                         """,
                         [(url, title, season, rnd, c.section, i, c.content, v)
-                         for i, (c, v) in enumerate(zip(chunks, vectors))],
+                         for i, (c, v) in enumerate(zip(chunks, vectors, strict=True))],
                     )
             total_chunks += len(chunks)
             print(f"{title}: {len(chunks)} chunks")
