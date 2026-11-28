@@ -1,0 +1,155 @@
+{
+  "judge_model": "qwen/qwen3.8-27b",
+  "verdicts": {
+    "sql-01": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-02": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-03": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-04": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-05": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-06": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-07": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-08": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-09": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-10": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-11": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-12": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-13": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-01": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-02": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-03": {
+      "unsupported_claims": [
+        "only 1 green-flag lap was completed"
+      ],
+      "grounded": false
+    },
+    "vec-04": {
+      "unsupported_claims": [
+        "Race director Michael Masi allowed only the lapped cars between Hamilton and Verstappen to un-lap themselves",
+        "then restarted the race with just one lap remaining",
+        "a procedure that differed from the usual rule that all lapped cars should be allowed to pass",
+        "This decision gave Verstappen a clear track ahead of Hamilton for the final lap",
+        "Mercedes protested, arguing the restart broke the sporting regulations"
+      ],
+      "grounded": false
+    },
+    "vec-05": {
+      "unsupported_claims": [
+        "The red flag at the 2020 Italian Grand Prix was caused by Charles Leclerc\u2019s crash"
+      ],
+      "grounded": false
+    },
+    "vec-06": {
+      "unsupported_claims": [
+        "dropped him from the lead and handed the victory to Pierre Gasly"
+      ],
+      "grounded": false
+    },
+    "vec-07": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-08": {
+      "unsupported_claims": [
+        "opting for a one-stop strategy on the hard tyre compound",
+        "overtaking the cars that pitted again"
+      ],
+      "grounded": false
+    },
+    "vec-09": {
+      "unsupported_claims": [
+        "Red Bull took the opportunity to switch from hard to fresh medium tyres"
+      ],
+      "grounded": false
+    },
+    "vec-10": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-01": {
+      "unsupported_claims": [
+        "Verstappen restarted on fresher tyres"
+      ],
+      "grounded": false
+    },
+    "both-02": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-03": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-04": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-05": {
+      "unsupported_claims": [
+        "Under the 2021 regulations, a race that does not reach three\u2011quarters distance awards half points to the top ten finishers."
+      ],
+      "grounded": false
+    },
+    "both-06": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-11": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-12": {
+      "unsupported_claims": [
+        "Formula 1 cars generate sparks when the titanium (or other high\u2011temperature) skid\u2011blocks and the underside of the floor scrape the track surface.",
+        "Modern cars run extremely low to the ground to maximise aerodynamic downforce.",
+        "When the ride height is so low that the floor or the protective skid\u2011blocks contact the tarmac\u2014especially over bumps, kerbs or during heavy braking\u2014the metal heats up and produces visible sparks.",
+        "The effect is most noticeable on circuits with high\u2011grip asphalt or abrasive curbs, where the friction quickly raises the metal temperature enough to ignite the sparks."
+      ],
+      "grounded": false
+    }
+  }
+}

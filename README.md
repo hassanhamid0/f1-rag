@@ -108,7 +108,11 @@ What the evals decided:
   an opt-in setting (`LLM_REASONING_EFFORT`).
 - **Ungrounded details.** The evidence metric showed one correct answer (Abu Dhabi 2021) using a
   detail missing from the retrieved passages, i.e. from model memory. Hybrid keyword + vector
-  search now retrieves that passage; an LLM-as-judge groundedness check is next.
+  search now retrieves that passage.
+- **Groundedness.** An LLM judge (a different model, `qwen3.8-27b`) lists claims not supported by
+  the evidence each answer saw. Estimated groundedness: 83% at default effort vs 71% at low
+  effort. Spot-checks found the judge also makes false-positive errors, so these are noisy
+  estimates; the flagged claims are used for error analysis rather than as a precise score.
 
 What the evals changed:
 - **Chunking.** The baseline missed a key fact because short chunks ("Race", 291 characters)

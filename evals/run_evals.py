@@ -64,22 +64,22 @@ def evidence_groups(question: dict) -> list[list[str]] | None:
     return None
 
 
-def replay_searches(record: dict) -> str:
+def replay_searches(record: dict, mode: str = "hybrid") -> str:
     """Re-run the record's vector searches and return the retrieved text.
 
     Vector search is deterministic (same query + same corpus = same chunks), so this gives
     exactly what the model saw, without any LLM calls. Only valid while the corpus is
-    unchanged since the run was made.
+    unchanged since the run was made, and with the retrieval mode the run used.
     """
     from f1rag.tools.vector_tool import search_text
 
     return "\n".join(hit["content"]
                      for call in record["tool_calls"] if call["name"] == "search_race_reports"
                      for hit in search_text(call["arguments"].get("query", ""),
-                                            season=call["arguments"].get("season")))
+                                            season=call["arguments"].get("season"), mode=mode))
 
 
-def score(question: dict, record: dict) -> dict:
+def score(question: dict, record: dict, retrieval: str = "hybrid") -> dict:
     """Add the metric fields to a record (works on fresh and saved runs alike)."""
     needed, used = set(question["route"]), set(record["actual_route"])
     record["route_ok"] = needed <= used
@@ -91,7 +91,7 @@ def score(question: dict, record: dict) -> dict:
     if groups and "tool_calls" in record:
         # Finer than retrieval_ok: right article is not enough, the passages that were
         # retrieved must contain the facts (the São Paulo "rain" miss passed retrieval_ok).
-        record["evidence_ok"] = check_answer(replay_searches(record), groups)
+        record["evidence_ok"] = check_answer(replay_searches(record, retrieval), groups)
     return record
 
 
@@ -142,7 +142,9 @@ def main() -> None:
 
     if args.rescore:
         saved = json.loads(args.rescore.read_text())
-        records = [score(questions[r["id"]], r) for r in saved["records"]]
+        # Runs made before hybrid search existed used pure vector search.
+        retrieval = saved.get("retrieval", "vector")
+        records = [score(questions[r["id"]], r, retrieval) for r in saved["records"]]
         summarise(records, saved["model"], saved.get("reasoning_effort", "default"))
         return
 
@@ -157,7 +159,7 @@ def main() -> None:
     out_dir = EVAL_DIR / "results"
     out_dir.mkdir(exist_ok=True)
     out_file = out_dir / f"{datetime.now():%Y%m%d-%H%M%S}.json"
-    settings = {"model": model_name(),
+    settings = {"model": model_name(), "retrieval": "hybrid",
                 "reasoning_effort": os.getenv("LLM_REASONING_EFFORT") or "default"}
     records = []
 

@@ -1,0 +1,138 @@
+{
+  "judge_model": "qwen/qwen3.8-27b",
+  "verdicts": {
+    "sql-01": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-02": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-03": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-04": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-05": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-06": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-07": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-08": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-09": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-10": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-11": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-12": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "sql-13": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-01": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-02": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-03": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-04": {
+      "unsupported_claims": [
+        "Race director Michael Masi allowed only the two lapped cars directly in front of the leader (Lewis Hamilton) to un-lap themselves",
+        "then called the safety car in and gave Max Verstappen a single-lap restart",
+        "Verstappen passed Hamilton on that lap",
+        "which normally requires all lapped cars to be allowed to pass the safety car before a restart, or the safety car to stay out until the field is fully bunched"
+      ],
+      "grounded": false
+    },
+    "vec-05": {
+      "unsupported_claims": [
+        "Charles Leclerc crashed heavily at the first chicane (turn 3) on lap 1",
+        "sending his Ferrari into the barriers and igniting a fire",
+        "The crash left debris and a burning car on the track",
+        "officials deployed a red-flag to allow the marshals to clear the wreckage and extinguish the fire"
+      ],
+      "grounded": false
+    },
+    "vec-06": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-07": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-08": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "vec-09": {
+      "unsupported_claims": [
+        "The mediums gave Red Bull a clear pace advantage on the tight Monaco circuit"
+      ],
+      "grounded": false
+    },
+    "vec-10": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-01": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-02": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-03": {
+      "unsupported_claims": [
+        "dropping him to the back of the field"
+      ],
+      "grounded": false
+    },
+    "both-04": {
+      "unsupported_claims": [],
+      "grounded": true
+    },
+    "both-05": {
+      "unsupported_claims": [
+        "the FIA applied the half\u2011points rule",
+        "awarding half the normal 25 points to the winner"
+      ],
+      "grounded": false
+    },
+    "both-06": {
+      "unsupported_claims": [],
+      "grounded": true
+    }
+  }
+}

@@ -1,5 +1,6 @@
 {
   "model": "openai/gpt-oss-120b",
+  "retrieval": "hybrid",
   "reasoning_effort": "default",
   "records": [
     {

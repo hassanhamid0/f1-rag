@@ -180,6 +180,21 @@ Routing is reported two ways. **Routing (recall)** asks whether every *needed* t
 missing one means missing information, so it's the one that matters. **Exact routing** asks
 whether *only* the needed tools were used; an extra call isn't wrong, it just adds latency.
 
+**Groundedness (LLM-as-judge)** (`evals/judge.py`). Keyword checks confirm a fact is *present*,
+not that every detail is *supported*. The judge is a second LLM that reads the question, the
+answer and the exact evidence the system saw, and lists unsupported claims:
+- The evidence is rebuilt offline by re-running the saved SQL and replaying the saved searches
+  (with the retrieval mode the run used), so judging never re-runs the system.
+- It uses a **different model** (`qwen3.8-27b`) than the one answering, because a model grading
+  its own work tends to agree with itself (and it draws on that model's separate daily quota).
+- It was **validated first**: it flagged both known leaks (the sparks answer, the Abu Dhabi
+  un-lapping detail) and passed answers known to be grounded. A grader you haven't checked is
+  just another source of error.
+- It is **noisy**: spot-checks found false positives (it flagged "the red flag was caused by
+  Leclerc's crash" although the evidence says exactly that). Treat its scores as estimates and
+  read the flagged claims. Planned fix: make it quote the supporting evidence for each claim.
+- Run it with `python -m evals.judge evals/results/<run>.json` (writes `<run>.judge.json`).
+
 Two lessons from building them:
 - **Read the failures before trusting the score.** One "wrong" answer was correct: the model
   wrote "safety‑car" with a Unicode non-breaking hyphen, which the keyword check missed. The
@@ -260,6 +275,7 @@ f1-rag/
 ├── evals/
 │   ├── questions.json          eval questions with verified answers
 │   ├── run_evals.py            runs them and prints the scores
+│   ├── judge.py                LLM-as-judge groundedness check on a saved run
 │   └── results/                one JSON file per eval run
 └── data/raw/                   cached API responses (gitignored)
 ```
@@ -372,6 +388,7 @@ pytest                                         # tests (no LLM, ~6 s)
 python -m evals.run_evals --only sql           # one category
 python -m evals.run_evals --ids vec-08 both-04 # specific questions
 python -m evals.run_evals --rescore evals/results/<file>.json   # re-grade a saved run, no LLM calls
+python -m evals.judge evals/results/<file>.json   # groundedness check with a judge LLM
 psql -d f1rag                                  # explore the database by hand
 ```
 
@@ -429,6 +446,7 @@ psql -d f1rag                                  # explore the database by hand
 | **Reasoning model** | An LLM that "thinks" in hidden tokens before answering (gpt-oss); more thinking = more tokens |
 | **Answer cache** | Saved answers returned for repeated questions without calling the LLM |
 | **Groundedness** | Whether an answer contains only facts supported by the retrieved data |
+| **LLM-as-judge** | Using a second LLM to grade answers (here: list unsupported claims) |
 | **Idempotent** | Running something twice has the same effect as running it once |
 | **Upsert** | Insert a row, or update it if it already exists |
 | **Hybrid search** | Combining vector (meaning) and keyword (exact words) search |
