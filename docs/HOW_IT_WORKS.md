@@ -199,9 +199,12 @@ answer and the exact evidence the system saw, and lists unsupported claims:
   supported only with a verified quote, so the judge can neither overlook support (it has to
   look for a quote) nor invent it (fake quotes fail the check). SQL rows are shown as
   `column=value` lines so they can be quoted exactly.
-- Remaining limit: a verified quote proves the text *exists*, not that it fully *proves* the
-  claim (e.g. "dropped to the back of the field" was accepted from "emerging in 14th").
-  Still read the flagged claims rather than trusting the number alone.
+- Remaining limits: a verified quote proves the text *exists*, not that it fully *proves* the
+  claim (e.g. "dropped to the back of the field" was accepted from "emerging in 14th"); and
+  *derived* claims can't be quoted, so they get flagged even when correct (arithmetic like
+  "a gap of 2 points", or support split between a SQL `WHERE` filter and its result row).
+  So read the flagged claims rather than trusting the number alone. After reviewing every
+  flag: default effort 27/29 grounded, low effort 28/31.
 - Run it with `python -m evals.judge evals/results/<run>.json` (writes `<run>.judge.json`).
 
 Two lessons from building them:

@@ -103,16 +103,20 @@ Median latency: 1.7 s per question.
 
 What the evals decided:
 - **Reasoning effort.** `gpt-oss` "thinks" in hidden tokens. Low effort cut tokens ~25-35% with
-  similar accuracy, but answered an unanswerable question from model memory instead of saying
-  "I don't know", even with a stricter grounding prompt. Default effort is kept; low effort is
-  an opt-in setting (`LLM_REASONING_EFFORT`).
+  similar accuracy and groundedness, but answered an unanswerable question from model memory
+  instead of saying "I don't know", even with a stricter grounding prompt. Default effort is
+  kept; low effort is an opt-in setting (`LLM_REASONING_EFFORT`).
 - **Ungrounded details.** The evidence metric showed one correct answer (Abu Dhabi 2021) using a
   detail missing from the retrieved passages, i.e. from model memory. Hybrid keyword + vector
   search now retrieves that passage.
-- **Groundedness.** An LLM judge (a different model, `qwen3.8-27b`) lists claims not supported by
-  the evidence each answer saw. Estimated groundedness: 83% at default effort vs 71% at low
-  effort. Spot-checks found the judge also makes false-positive errors, so these are noisy
-  estimates; the flagged claims are used for error analysis rather than as a precise score.
+- **Groundedness.** An LLM judge (a different model, `qwen3.8-27b`) splits each answer into claims
+  and must quote supporting evidence; quotes are verified by string matching. After reviewing
+  every flag by hand: **27/29 grounded at default effort, 28/31 at low effort**, roughly equal.
+  The judge's remaining false positives are *derived* claims (arithmetic like a 2-point gap, or
+  support split between a SQL filter and its result), so flags are reviewed, not counted blindly.
+- **Why default effort is kept anyway:** low effort's distinctive failure was answering a question
+  the data cannot answer (why cars spark) from model memory, the most damaging error for a
+  RAG system.
 
 What the evals changed:
 - **Chunking.** The baseline missed a key fact because short chunks ("Race", 291 characters)
