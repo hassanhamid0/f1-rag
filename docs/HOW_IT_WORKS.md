@@ -362,7 +362,7 @@ psql -d f1rag                                  # explore the database by hand
 | Add seasons | `python -m f1rag.ingest.load_structured --start 2014 --end 2017` | `python -m f1rag.ingest.load_text` |
 | Change chunk size or strategy | edit `f1rag/ingest/chunking.py` | re-run `load_text` (replaces old chunks), then evals |
 | Change the LLM | set `LLM_MODEL` (and `LLM_BASE_URL`, `LLM_API_KEY`) in `.env` | run evals to compare |
-| Change reasoning effort | set `LLM_REASONING_EFFORT=low` (or medium/high) in `.env` | run evals: compare accuracy *and* tokens |
+| Change reasoning effort | set `LLM_REASONING_EFFORT=low` (or medium/high) in `.env`. Measured: low saves ~25-35% tokens but answers out-of-scope questions from memory | run evals: compare accuracy, evidence, the "I don't know" question *and* tokens |
 | Change the embedding model | edit `MODEL_NAME` + `DIMENSIONS` in `embeddings.py` and `VECTOR(384)` in `schema.sql` | drop `text_chunks`, re-run `load_text`, evals |
 | Improve routing or answers | edit `SYSTEM_PROMPT` / tool descriptions in `agent.py` | run evals, then `TRUNCATE answer_cache;` |
 | Add an eval question | add to `evals/questions.json` (verify the answer with SQL first!) | run evals |

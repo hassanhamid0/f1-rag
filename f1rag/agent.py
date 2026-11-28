@@ -43,6 +43,8 @@ SQL rules (PostgreSQL):
 Answering rules:
 - Be concise and direct. Include the key numbers.
 - If the tools do not contain the answer, say you don't know. Do not guess.
+- Every fact in your answer must appear in the tool results. If you know a detail from memory
+  that the results don't mention, leave it out, even if you're confident it's true.
 - Search the race reports at most twice per question. If two searches don't find it, the
   answer isn't in the data: say so instead of searching again.
 - When you used race reports, end with a plain-text line like "Source: 2021 Abu Dhabi Grand

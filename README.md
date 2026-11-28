@@ -99,6 +99,15 @@ were added after a bug found in real use, to be included in the next run):
 
 Median latency: 1.7 s per question.
 
+What the evals decided:
+- **Reasoning effort.** `gpt-oss` "thinks" in hidden tokens. Low effort cut tokens ~25-35% with
+  similar accuracy, but answered an unanswerable question from model memory instead of saying
+  "I don't know", even with a stricter grounding prompt. Default effort is kept; low effort is
+  an opt-in setting (`LLM_REASONING_EFFORT`).
+- **Ungrounded details.** The evidence metric showed one correct answer (Abu Dhabi 2021) using a
+  detail missing from the retrieved passages, i.e. from model memory. Next: hybrid keyword +
+  vector retrieval and an LLM-as-judge groundedness check.
+
 What the evals changed:
 - **Chunking.** The baseline missed a key fact because short chunks ("Race", 291 characters)
   outranked the passages that answered the question: in a tiny chunk the "Article > Section"

@@ -1,0 +1,358 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "reasoning_effort": "low",
+  "records": [
+    {
+      "id": "vec-01",
+      "category": "vector",
+      "question": "What happened to Romain Grosjean at the start of the 2020 Bahrain Grand Prix?",
+      "answer": "Romain\u202fGrosjean\u2019s race ended on the very first lap. After clipping Daniil\u202fKvyat\u2019s AlphaTauri on the straight after turn\u202f3, Grosjean\u2019s Haas VF\u201120 hit the track\u2011side barrier at about 192\u202fkm/h (119\u202fmph). The impact split the car in two and ignited a fire, but the safety systems protected him; he escaped with only second\u2011degree burns on his hands. The crash caused the race to be stopped for about 80\u202fminutes. \n\nSource: 2020 Bahrain Grand Prix (Wikipedia)",
+      "latency_s": 9.15,
+      "tokens": 3258,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Bahrain Grand Prix",
+        "2020 Formula One World Championship",
+        "2020 Sakhir Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Romain Grosjean start 2020 Bahrain Grand Prix incident",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-02",
+      "category": "vector",
+      "question": "Why did George Russell drive for Mercedes at the 2020 Sakhir Grand Prix?",
+      "answer": "George\u202fRussell drove for Mercedes at the 2020 Sakhir Grand Prix because regular Mercedes driver Lewis\u202fHamilton tested positive for COVID\u201119 and was declared unfit to race. Under the FIA\u2019s health protocols Hamilton had to miss the event, so Williams driver and Mercedes prot\u00e9g\u00e9 George\u202fRussell was called up to replace him, while Jack\u202fAitken took Russell\u2019s seat at Williams.  \n\nSource: 2020 Sakhir Grand Prix (Wikipedia)",
+      "latency_s": 1.29,
+      "tokens": 3225,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Abu Dhabi Grand Prix",
+        "2020 Formula One World Championship",
+        "2020 Sakhir Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "George Russell drove for Mercedes at the 2020 Sakhir Grand Prix why",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-03",
+      "category": "vector",
+      "question": "Why was the 2021 Belgian Grand Prix so short?",
+      "answer": "The race was stopped after only three laps because heavy rain made the track undrivable. Laps\u202f1 and\u202f2 were run behind the safety car and a red\u2011flag was shown on lap\u202f3. Since less than 75\u202f% of the scheduled distance was completed, the regulations required the result to be taken from the end of lap\u202f1 and only half points were awarded.  \n\nSource: 2021 Belgian Grand Prix (Wikipedia)",
+      "latency_s": 1.29,
+      "tokens": 3410,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Belgian Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Belgian Grand Prix short race why",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-04",
+      "category": "vector",
+      "question": "Why was the end of the 2021 Abu Dhabi Grand Prix controversial?",
+      "answer": "The race ended with a **safety\u2011car restart on the final lap** after Nicholas\u202fLatifi\u2019s crash.  \nRace director **Michael\u202fMasi** allowed only the lapped cars **between the leader (Lewis\u202fHamilton) and the second\u2011placed car (Max\u202fVerstappen) to un\u2011lap themselves**, then immediately called the safety\u2011car period to end and the race to restart.  \n\nBecause the usual procedure is to let **all** lapped cars pass the safety\u2011car before the restart, Hamilton\u2019s team argued that the decision **favoured Verstappen**, who was directly behind the safety\u2011car and could attack on the last lap. Mercedes protested the result, but the stewards dismissed the protest and the win stood.\n\nThus the controversy stemmed from **the handling of the safety\u2011car period and the partial unlapping of cars**, which many viewed as inconsistent with the regulations and decisive in deciding the championship.  \n\nSource: 2021 Abu Dhabi Grand Prix (Wikipedia)",
+      "latency_s": 1.53,
+      "tokens": 3080,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Abu Dhabi Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Abu Dhabi Grand Prix controversy",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": false
+    },
+    {
+      "id": "vec-05",
+      "category": "vector",
+      "question": "What caused the red flag at the 2020 Italian Grand Prix?",
+      "answer": "The red flag at the 2020 Italian Grand Prix was caused by Charles\u202fLeclerc\u2019s crash, which brought the race to a stop.  \n\nSource: 2020 Italian Grand Prix (Wikipedia)",
+      "latency_s": 1.29,
+      "tokens": 3445,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Formula One World Championship",
+        "2020 Italian Grand Prix",
+        "2020 Tuscan Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "red flag 2020 Italian Grand Prix cause",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-06",
+      "category": "vector",
+      "question": "Why did Lewis Hamilton get a penalty at the 2020 Italian Grand Prix?",
+      "answer": "Lewis\u202fHamilton was penalised for entering the pit lane after it had been closed during the safety\u2011car period. The infraction forced him to serve a time penalty, which dropped him from the lead and handed the victory to Pierre\u202fGasly. \n\nSource: 2020 Italian Grand Prix (Wikipedia)",
+      "latency_s": 1.59,
+      "tokens": 4287,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Italian Grand Prix",
+        "2020 Tuscan Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Lewis Hamilton penalty 2020 Italian Grand Prix",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-07",
+      "category": "vector",
+      "question": "Why was George Russell disqualified from the 2024 Belgian Grand Prix?",
+      "answer": "George\u202fRussell was disqualified from the 2024 Belgian Grand Prix because his Mercedes was found to be **1.5\u202fkg under the minimum weight limit of 798\u202fkg** after the race. This breach of the technical regulations led to his win being nullified and the victory being awarded to his teammate Lewis\u202fHamilton.  \n\nSource: 2024 Belgian Grand Prix (Wikipedia)",
+      "latency_s": 1.99,
+      "tokens": 3518,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Belgian Grand Prix",
+        "2024 British Grand Prix",
+        "2024 Canadian Grand Prix",
+        "2024 Las Vegas Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "George Russell disqualified 2024 Belgian Grand Prix",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-08",
+      "category": "vector",
+      "question": "How did Charles Leclerc win the 2024 Italian Grand Prix with his tyre strategy?",
+      "answer": "Charles\u202fLeclerc won the 2024 Italian Grand Prix by using a **one\u2011stop tyre strategy**. While most of the field started on medium tyres, Ferrari elected to keep Leclerc out on the medium compound for a long first stint and then switch only once to the hard tyre later in the race, allowing him to take the lead and hold it to the finish.  \n\nSource: 2024 Italian Grand Prix (Wikipedia)",
+      "latency_s": 2.2,
+      "tokens": 3415,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Emilia Romagna Grand Prix",
+        "2024 Italian Grand Prix",
+        "2024 Monaco Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2024 Italian Grand Prix Leclerc tyre strategy win",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-09",
+      "category": "vector",
+      "question": "What went wrong for Ferrari's strategy at the 2022 Monaco Grand Prix?",
+      "answer": "Ferrari\u2019s strategy at the 2022 Monaco Grand Prix failed because, after the race\u2011stopping red\u2011flag on lap\u202f26, the team chose to keep the hard tyres they had been running on while Red\u202fBull changed to fresh medium tyres. When the race resumed, the Red\u202fBull cars had a clear tyre advantage, allowing them to overtake the Ferraris and leave Charles\u202fLeclerc behind the leaders. Leclerc described the race as \u201ca freaking disaster\u201d and the team admitted the tyre\u2011choice error was the cause.  \n\nSource: 2022 Monaco Grand Prix (Wikipedia)",
+      "latency_s": 1.64,
+      "tokens": 3475,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2022 French Grand Prix",
+        "2022 Monaco Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Ferrari strategy Monaco Grand Prix 2022 what went wrong",
+            "season": 2022
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-10",
+      "category": "vector",
+      "question": "Why did Max Verstappen start so far back at the 2024 S\u00e3o Paulo Grand Prix?",
+      "answer": "Max Verstappen started from 17th on the grid at the 2024 S\u00e3o\u202fPaulo Grand Prix because Red\u202fBull gave him a five\u2011place grid penalty for exceeding his allocation of power\u2011unit components. This penalty dropped him from the 12th\u2011place qualifying position to the 17th\u2011place start.  \n\nSource: 2024 S\u00e3o\u202fPaulo Grand Prix (Wikipedia)",
+      "latency_s": 1.89,
+      "tokens": 3613,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Spanish Grand Prix",
+        "2024 S\u00e3o Paulo Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Max Verstappen started far back S\u00e3o Paulo Grand Prix 2024 why",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-11",
+      "category": "vector",
+      "question": "At which Grand Prix did Romain Grosjean's car split in two and catch fire?",
+      "answer": "Romain\u202fGrosjean\u2019s car split in two and caught fire at the **2020 Bahrain Grand Prix**. \n\nSource: 2020 Bahrain Grand Prix (Wikipedia)",
+      "latency_s": 1.63,
+      "tokens": 3378,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Bahrain Grand Prix",
+        "2020 Formula One World Championship"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Grosjean car split in two caught fire",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    },
+    {
+      "id": "vec-12",
+      "category": "vector",
+      "question": "Why do Formula 1 cars throw sparks?",
+      "answer": "Formula\u202f1 cars generate sparks when the titanium (or other high\u2011temperature) skid\u2011blocks\u2014known as **plank** or **skid\u2011plate**\u2014or the **exhaust outlets** contact the track surface. Modern F1 cars run extremely low to the ground to maximise aerodynamic downforce. When the ride height is so low that the underside of the car or the exhaust pipe scrapes the tarmac, the friction heats the metal to the point where it ignites tiny particles of the track surface, producing visible sparks. The effect is most noticeable on circuits with abrasive asphalt (e.g., Monaco, Singapore) and when drivers run aggressive setups or experience \u201cbottoming\u2011out\u201d under heavy braking.  \n\nSource: 2022 Formula One World Championship (Wikipedia)",
+      "latency_s": 3.68,
+      "tokens": 3471,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2018 Formula One World Championship",
+        "2019 Bahrain Grand Prix",
+        "2020 Formula One World Championship",
+        "2022 Formula One World Championship"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "why do Formula 1 cars throw sparks",
+            "season": null
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": false
+    }
+  ]
+}
