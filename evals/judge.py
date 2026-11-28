@@ -37,12 +37,19 @@ copy the supporting text EXACTLY (a short verbatim excerpt, at most 20 words; fo
 quote the relevant "column=value" text, e.g. "points=3.00"). If nothing in the evidence supports
 the claim, use null.
 
+Some claims are DERIVED from the SQL results: computed from them (e.g. a points gap from two
+totals) or supported by a SQL query's condition together with its result (e.g. "WHERE
+fastest_lap_rank = 1" returning one driver). For those, set "evidence_quote" to null and list
+every verbatim SQL excerpt the claim is derived from in "derived_from". Claims about text
+passages must be quoted directly; never derive them.
+
 Skip, and do not list:
 - unit or format conversions (e.g. 90275 ms written as 1:30.275, a position number as "second");
 - general F1 vocabulary (e.g. that pole position means starting first);
 - source citations, or statements that the data does not contain the answer.
 
-Reply with JSON only: {{"claims": [{{"claim": "...", "evidence_quote": "..." or null}}]}}
+Reply with JSON only:
+{{"claims": [{{"claim": "...", "evidence_quote": "..." or null, "derived_from": ["..."] or null}}]}}
 
 QUESTION: {question}
 
@@ -66,6 +73,23 @@ def quote_found(quote: str, evidence: str) -> bool:
     fragments = [f for f in re.split(r"\.\.\.|\u2026", quote) if len(_norm(f)) >= 4]
     evidence = _norm(evidence)
     return bool(fragments) and all(_norm(f)[:60] in evidence for f in fragments)
+
+
+def sql_part(evidence: str) -> str:
+    """Only the SQL blocks of the evidence (query text + result rows), without passages."""
+    return "\n\n".join(block for block in evidence.split("\n\n") if block.startswith("[SQL]"))
+
+
+def claim_supported(claim: dict, evidence: str) -> bool:
+    """Supported = a verified direct quote, or a derived claim whose inputs are all verified in
+    the SQL evidence. Derivations are legitimate for structured data (arithmetic on results, a
+    WHERE condition plus its rows); text claims must be quoted directly, otherwise a judge can
+    "derive" a claim from real but irrelevant sentences (it did, before this rule).
+    For derived claims we verify the inputs exist, not the arithmetic itself."""
+    if quote_found(claim.get("evidence_quote") or "", evidence):
+        return True
+    inputs, sql = claim.get("derived_from") or [], sql_part(evidence)
+    return bool(inputs) and all(quote_found(q or "", sql) for q in inputs)
 
 
 def rebuild_evidence(record: dict, retrieval: str) -> str:
@@ -103,8 +127,7 @@ def judge(record: dict, retrieval: str) -> dict:
     claims = json.loads(response.choices[0].message.content).get("claims", [])
     # A claim counts as supported only if the judge quoted evidence AND the quote is verifiably
     # in the evidence (the second check is plain string matching, not another LLM call).
-    unsupported = [c.get("claim", "") for c in claims
-                   if not quote_found(c.get("evidence_quote") or "", evidence)]
+    unsupported = [c.get("claim", "") for c in claims if not claim_supported(c, evidence)]
     return {"claims": claims, "unsupported_claims": unsupported, "grounded": not unsupported}
 
 

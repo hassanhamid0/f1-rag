@@ -1,0 +1,43 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "retrieval": "hybrid",
+  "reasoning_effort": "default",
+  "records": [
+    {
+      "id": "vec-08",
+      "category": "vector",
+      "question": "How did Charles Leclerc win the 2024 Italian Grand Prix with his tyre strategy?",
+      "answer": "Charles\u202fLeclerc won the 2024 Italian Grand Prix by running a **one\u2011stop strategy on the hard tyre compound**. He started the race on the hard tyres, pitted early, and then stayed out while the midfield drivers made their stops. The hard tyres lasted to the end of the 53\u2011lap race, allowing him to inherit the lead after the other leaders pitted and to finish first.\n\n- Finish: 1st place  \n- Race time: **74:40.727** (4480727\u202fms)  \n- Strategy: one\u2011stop, hard tyres only  \n\nSource: 2024 Italian Grand Prix (Wikipedia)",
+      "latency_s": 10.9,
+      "tokens": 5405,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Italian Grand Prix",
+        "2024 Singapore Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.position, r.points, r.race_time_ms, r.fastest_lap_rank FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2024 AND ra.name ILIKE '%Italian%' AND r.driver_id = 'leclerc';"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2024 Italian Grand Prix tyre strategy Leclerc",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": false,
+      "answer_ok": true,
+      "retrieval_ok": true,
+      "evidence_ok": true
+    }
+  ]
+}

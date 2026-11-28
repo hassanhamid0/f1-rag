@@ -49,3 +49,27 @@ def test_judge_quote_verification():
     assert not quote_found("Hamilton was disqualified", evidence)        # invented support
     assert not quote_found("Lewis Hamilton... was disqualified", evidence)  # one fragment invented
     assert not quote_found("", evidence)
+
+
+def test_judge_derived_claims_need_verified_inputs():
+    from evals.judge import claim_supported
+    evidence = ("[SQL] SELECT driver_id, points FROM driver_standings WHERE season = 2025\n"
+                "driver_id=norris, points=423.00\ndriver_id=max_verstappen, points=421.00\n\n"
+                "[PASSAGE] Masi's handling of the safety car was controversial.")
+    gap = {"claim": "a gap of 2 points", "evidence_quote": None,
+           "derived_from": ["driver_id=norris, points=423.00", "points=421.00"]}
+    assert claim_supported(gap, evidence)
+    invented = {**gap, "derived_from": ["points=423.00", "points=400.00"]}
+    assert not claim_supported(invented, evidence)
+    assert not claim_supported({"claim": "x", "evidence_quote": None, "derived_from": []}, evidence)
+
+
+
+def test_judge_text_claims_cannot_be_derived():
+    # The loophole we hit: a prose claim "derived" from real but irrelevant passage sentences.
+    from evals.judge import claim_supported
+    evidence = ("[SQL] SELECT 1\nx=1\n\n"
+                "[PASSAGE] Masi's handling of the safety car was controversial.")
+    claim = {"claim": "Masi let only two lapped cars unlap", "evidence_quote": None,
+             "derived_from": ["Masi's handling of the safety car was controversial"]}
+    assert not claim_supported(claim, evidence)
