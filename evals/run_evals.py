@@ -111,12 +111,12 @@ def run_question(question: dict) -> dict:
     }
 
 
-def summarise(records: list[dict], model: str) -> None:
+def summarise(records: list[dict], model: str, effort: str) -> None:
     def rate(key: str, rows: list[dict]) -> str:
         rows = [r for r in rows if key in r]
         return f"{sum(r[key] for r in rows)}/{len(rows)}" if rows else "-"
 
-    print(f"\nModel: {model}  reasoning effort: {os.getenv('LLM_REASONING_EFFORT') or 'default'}")
+    print(f"\nModel: {model}  reasoning effort: {effort}")
     print(f"{'category':<10}{'routing':>9}{'exact':>8}{'retrieval':>11}{'evidence':>10}{'answer':>9}")
     for category in ["sql", "vector", "both", "all"]:
         rows = records if category == "all" else [r for r in records if r["category"] == category]
@@ -143,7 +143,7 @@ def main() -> None:
     if args.rescore:
         saved = json.loads(args.rescore.read_text())
         records = [score(questions[r["id"]], r) for r in saved["records"]]
-        summarise(records, saved["model"])
+        summarise(records, saved["model"], saved.get("reasoning_effort", "default"))
         return
 
     from openai import RateLimitError
@@ -186,7 +186,7 @@ def main() -> None:
             time.sleep(SECONDS_BETWEEN_QUESTIONS)
 
     if records:
-        summarise(records, model_name())
+        summarise(records, model_name(), settings["reasoning_effort"])
         print(f"saved {out_file.relative_to(EVAL_DIR.parent)}")
 
 if __name__ == "__main__":

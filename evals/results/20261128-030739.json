@@ -1,0 +1,885 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "reasoning_effort": "low",
+  "records": [
+    {
+      "id": "sql-01",
+      "category": "sql",
+      "question": "How many races did Lewis Hamilton win between 2018 and 2025?",
+      "answer": "Lewis Hamilton won **43** races between the 2018 and 2025 seasons.",
+      "latency_s": 0.77,
+      "tokens": 2270,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) AS win_count FROM results r JOIN drivers d ON r.driver_id = d.driver_id WHERE d.last_name ILIKE 'Hamilton' AND r.position = 1 AND r.race_id IN (SELECT race_id FROM races WHERE season BETWEEN 2018 AND 2025);"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-02",
+      "category": "sql",
+      "question": "Who took pole position at the 2024 Monaco Grand Prix?",
+      "answer": "Charles\u202fLeclerc took pole position at the 2024 Monaco Grand Prix.",
+      "latency_s": 0.9,
+      "tokens": 2278,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name FROM qualifying q JOIN races r ON q.race_id = r.race_id JOIN drivers d ON q.driver_id = d.driver_id WHERE r.season = 2024 AND r.name ILIKE '%Monaco%' AND q.position = 1"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-03",
+      "category": "sql",
+      "question": "Which team won the 2022 constructors' championship, and with how many points?",
+      "answer": "Red\u202fBull Racing won the 2022 Constructors' Championship with **759\u202fpoints**.",
+      "latency_s": 0.97,
+      "tokens": 2213,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT constructor_id, points FROM constructor_standings WHERE season = 2022 ORDER BY position ASC LIMIT 1"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-04",
+      "category": "sql",
+      "question": "How many races were held in the 2020 season?",
+      "answer": "The 2020 Formula\u202f1 season featured **17 races**.",
+      "latency_s": 0.67,
+      "tokens": 2165,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) AS race_count FROM races WHERE season = 2020;"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-05",
+      "category": "sql",
+      "question": "Where and when did Lando Norris win his first race?",
+      "answer": "Lando Norris achieved his first Formula\u202f1 victory at the **2024 Miami Grand Prix**, held on **5\u202fMay\u202f2024** at the **Miami International Autodrome**.",
+      "latency_s": 0.79,
+      "tokens": 2381,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.season, r.name, r.race_date, c.name as circuit, r.round FROM results res JOIN races r ON res.race_id = r.race_id JOIN circuits c ON r.circuit_id = c.circuit_id WHERE res.driver_id = 'norris' AND res.position = 1 ORDER BY r.season, r.round LIMIT 1;"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-06",
+      "category": "sql",
+      "question": "Who had the most pole positions in 2023, and how many?",
+      "answer": "Max\u202fVerstappen had the most pole positions in 2023, with **13** poles.",
+      "latency_s": 1.12,
+      "tokens": 2352,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name, COUNT(*) AS poles\nFROM qualifying q\nJOIN races r ON q.race_id = r.race_id\nJOIN drivers d ON q.driver_id = d.driver_id\nWHERE r.season = 2023 AND q.position = 1\nGROUP BY d.driver_id, d.first_name, d.last_name\nORDER BY poles DESC LIMIT 1;"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-07",
+      "category": "sql",
+      "question": "Where did Charles Leclerc finish in the 2022 drivers' championship, and with how many points?",
+      "answer": "Charles\u202fLeclerc finished 2nd in the 2022 drivers' championship with 308\u202fpoints.",
+      "latency_s": 1.06,
+      "tokens": 2213,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT position, points FROM driver_standings WHERE season = 2022 AND driver_id ILIKE '%leclerc%'"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-08",
+      "category": "sql",
+      "question": "Who set the fastest lap at the 2023 British Grand Prix, and what was the time?",
+      "answer": "The fastest lap at the 2023 British Grand Prix was set by **Max\u202fVerstappen**, with a time of **1:30.275**.",
+      "latency_s": 8.47,
+      "tokens": 5527,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2023 British Grand Prix",
+        "2023 Spanish Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2023 British Grand Prix fastest lap",
+            "season": 2023
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.last_name, r.fastest_lap_time_ms FROM results r JOIN drivers d ON r.driver_id=d.driver_id JOIN races ra ON r.race_id=ra.race_id WHERE ra.season=2023 AND ra.name ILIKE '%British%' AND r.fastest_lap_rank=1;"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": false,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-09",
+      "category": "sql",
+      "question": "Which races did Daniel Ricciardo win from 2018 onwards?",
+      "answer": "Daniel\u202fRicciardo\u2019s race victories from 2018 onward are:\n\n- 2018 Chinese Grand Prix \u2013 15\u202fApril\u202f2018  \n- 2018 Monaco Grand Prix \u2013 27\u202fMay\u202f2018  \n- 2021 Italian Grand Prix \u2013 12\u202fSeptember\u202f2021",
+      "latency_s": 0.87,
+      "tokens": 2412,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.season, r.name, r.race_date FROM results res JOIN drivers d ON res.driver_id = d.driver_id JOIN races r ON res.race_id = r.race_id WHERE d.last_name ILIKE 'Ricciardo' AND res.position = 1 AND r.season >= 2018 ORDER BY r.season, r.round;"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-10",
+      "category": "sql",
+      "question": "How many races did Mercedes win in 2019?",
+      "answer": "Mercedes won **15** races in the 2019 season.",
+      "latency_s": 0.87,
+      "tokens": 2249,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) AS mercedes_wins FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2019 AND r.position = 1 AND r.constructor_id = 'mercedes';"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-11",
+      "category": "sql",
+      "question": "How many points separated Norris and Verstappen in the final 2025 standings?",
+      "answer": "Norris finished the 2025 season with 423\u202fpoints, while Verstappen had 421\u202fpoints \u2013 a difference of **2 points**.",
+      "latency_s": 1.08,
+      "tokens": 2390,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT ds1.driver_id, ds1.points AS points1, ds2.driver_id, ds2.points AS points2, (ds1.points - ds2.points) AS diff FROM driver_standings ds1 JOIN driver_standings ds2 ON ds1.season = ds2.season WHERE ds1.season = 2025 AND ds1.driver_id ILIKE '%norris%' AND ds2.driver_id ILIKE '%verstappen%';"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-12",
+      "category": "sql",
+      "question": "Which races did Hamilton win in 2024?",
+      "answer": "Hamilton won the following races in the 2024 season:\n\n- British Grand Prix (Round\u202f12)  \n- Belgian Grand Prix (Round\u202f14)",
+      "latency_s": 1.84,
+      "tokens": 2318,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.name, r.season, r.round FROM results res JOIN drivers d ON res.driver_id = d.driver_id JOIN races r ON res.race_id = r.race_id WHERE d.last_name ILIKE 'Hamilton' AND r.season = 2024 AND res.position = 1 ORDER BY r.round"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "sql-13",
+      "category": "sql",
+      "question": "How many races did Oscar Piastri win in 2024?",
+      "answer": "Oscar Piastri won **2 races** in the 2024 season.",
+      "latency_s": 0.96,
+      "tokens": 3484,
+      "actual_route": [
+        "sql"
+      ],
+      "retrieved_titles": [],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id FROM drivers WHERE last_name ILIKE 'Piastri'"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT COUNT(*) FROM results r JOIN races ra ON r.race_id=ra.race_id WHERE ra.season=2024 AND r.driver_id='piastri' AND r.position=1"
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true
+    },
+    {
+      "id": "vec-01",
+      "category": "vector",
+      "question": "What happened to Romain Grosjean at the start of the 2020 Bahrain Grand Prix?",
+      "answer": "Romain\u202fGrosjean\u2019s race ended on the very first lap. After clipping Daniil\u202fKvyat\u2019s AlphaTauri on the straight after turn\u202f3, Grosjean\u2019s Haas VF\u201120 hit the track\u2011side barrier at about 192\u202fkm/h (119\u202fmph). The impact split the car in two and ignited a fire, but the safety systems protected him; he escaped with second\u2011degree burns on his hands. The crash caused a red\u2011flag and the race was suspended for about 80\u202fminutes.  \n\nSource: 2020 Bahrain Grand Prix (Wikipedia)",
+      "latency_s": 1.74,
+      "tokens": 3183,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Bahrain Grand Prix",
+        "2020 Formula One World Championship",
+        "2020 Sakhir Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Romain Grosjean start 2020 Bahrain Grand Prix incident",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-02",
+      "category": "vector",
+      "question": "Why did George Russell drive for Mercedes at the 2020 Sakhir Grand Prix?",
+      "answer": "George\u202fRussell drove for Mercedes at the 2020 Sakhir Grand Prix because regular Mercedes driver Lewis\u202fHamilton tested positive for COVID\u201119 and was declared unfit to race. Under the FIA\u2019s health protocols Hamilton had to miss the event, so Mercedes called up the Williams driver and their own prot\u00e9g\u00e9, George\u202fRussell, to replace him. Russell\u2019s seat at Williams was then filled by Jack\u202fAitken.  \n\nSource: 2020 Sakhir Grand Prix (Wikipedia)",
+      "latency_s": 1.48,
+      "tokens": 3151,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Abu Dhabi Grand Prix",
+        "2020 Formula One World Championship",
+        "2020 Sakhir Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "George Russell drove for Mercedes at the 2020 Sakhir Grand Prix why",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-03",
+      "category": "vector",
+      "question": "Why was the 2021 Belgian Grand Prix so short?",
+      "answer": "The race was stopped after only three laps because heavy rain made the track unsafe.\u202fLaps\u202f1\u20112 were run behind the safety car and a red\u2011flag was shown on lap\u202f3; the regulations required the result to be taken from the end of lap\u202f1, so only\u202f1\u202fgreen\u2011flag lap was completed. Because less than\u202f75\u202f% of the scheduled distance was covered, only half points were awarded.  \n\nSource: 2021 Belgian Grand Prix (Wikipedia)",
+      "latency_s": 2.16,
+      "tokens": 3342,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Belgian Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Belgian Grand Prix short race why",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-04",
+      "category": "vector",
+      "question": "Why was the end of the 2021 Abu Dhabi Grand Prix controversial?",
+      "answer": "The race ended with Max\u202fVerstappen passing Lewis\u202fHamilton on the very last lap after a safety\u2011car period.  Race director Michael\u202fMasi allowed only the lapped cars **between** Hamilton and Verstappen to un\u2011lap themselves and then restarted the race with just one lap remaining \u2013 a procedure that differed from the usual rule that all lapped cars should be allowed to pass.  This decision gave Verstappen a clear track ahead of Hamilton for the final lap, leading to a dramatic overtake and the championship win.  Mercedes protested, arguing the restart broke the sporting regulations, but the stewards rejected the appeal, leaving the result and the handling of the safety\u2011car restart highly controversial.  \n\nSource: 2021 Abu Dhabi Grand Prix (Wikipedia)",
+      "latency_s": 1.81,
+      "tokens": 3242,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Abu Dhabi Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Abu Dhabi Grand Prix controversy end of race",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-05",
+      "category": "vector",
+      "question": "What caused the red flag at the 2020 Italian Grand Prix?",
+      "answer": "The red flag at the 2020 Italian Grand Prix was caused by Charles\u202fLeclerc\u2019s crash, which brought out the race\u2011stopping incident. \n\nSource: 2020 Italian Grand Prix (Wikipedia)",
+      "latency_s": 1.61,
+      "tokens": 3369,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Formula One World Championship",
+        "2020 Italian Grand Prix",
+        "2020 Tuscan Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "red flag 2020 Italian Grand Prix cause",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-06",
+      "category": "vector",
+      "question": "Why did Lewis Hamilton get a penalty at the 2020 Italian Grand Prix?",
+      "answer": "Lewis\u202fHamilton was penalised for **entering the pit lane after it had been closed** during the safety\u2011car period at the 2020 Italian Grand Prix. The infraction forced him to serve a time penalty, which dropped him from the lead and handed the victory to Pierre\u202fGasly.  \n\nSource: 2020 Italian Grand Prix (Wikipedia)",
+      "latency_s": 1.31,
+      "tokens": 3196,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Italian Grand Prix",
+        "2020 Tuscan Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Lewis Hamilton penalty 2020 Italian Grand Prix",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-07",
+      "category": "vector",
+      "question": "Why was George Russell disqualified from the 2024 Belgian Grand Prix?",
+      "answer": "George\u202fRussell was disqualified from the 2024 Belgian Grand Prix because his Mercedes was found to be **1.5\u202fkg under the minimum weight limit of 798\u202fkg** after the race. This breach of the technical regulations led to his win being nullified and the victory being awarded to his teammate Lewis\u202fHamilton.  \n\nSource: 2024 Belgian Grand Prix (Wikipedia)",
+      "latency_s": 1.21,
+      "tokens": 3440,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Belgian Grand Prix",
+        "2024 British Grand Prix",
+        "2024 Canadian Grand Prix",
+        "2024 Las Vegas Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "George Russell disqualified Belgian Grand Prix 2024",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-08",
+      "category": "vector",
+      "question": "How did Charles Leclerc win the 2024 Italian Grand Prix with his tyre strategy?",
+      "answer": "Charles\u202fLeclerc won the 2024 Italian Grand Prix by opting for a **one\u2011stop strategy on the hard tyre compound**. While most of the field started on mediums, Ferrari chose to pit Leclerc early for the hard tyres. After the early stop he was briefly behind the leaders, but as the other drivers made their second stops the hard\u2011tyre stint allowed him to **stay out to the finish**, overtaking the cars that pitted again and taking the lead. He ran the hard tyres for the remainder of the 53\u2011lap race and held on to win, with Oscar\u202fPiastri second and Lando\u202fNorris third.  \n\nSource: 2024 Italian Grand Prix (Wikipedia)",
+      "latency_s": 1.51,
+      "tokens": 3444,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Italian Grand Prix",
+        "2024 Monaco Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Charles Leclerc tyre strategy win 2024 Italian Grand Prix",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-09",
+      "category": "vector",
+      "question": "What went wrong for Ferrari's strategy at the 2022 Monaco Grand Prix?",
+      "answer": "Ferrari\u2019s mistake was a **strategy error on the restart after the red\u2011flag**.  \n\n- The race was stopped after Mick\u202fSchumacher\u2019s crash. During the red\u2011flag period teams could change tyres.  \n- While Red\u202fBull took the opportunity to **switch from hard to fresh medium tyres**, both Ferraris **stayed on the worn hard tyres** they had been running before the stoppage.  \n- When the race resumed, the Red\u202fBull cars had a clear pace advantage, and Charles\u202fLeclerc, who had been leading, fell from the front to **fourth place** behind Max\u202fVerstappen and Carlos\u202fSainz\u202fJr., while Sergio\u202fP\u00e9rez went on to win.  \n\nLeclerc called the race \u201ca freaking disaster,\u201d and Ferrari\u2019s team principal Mattia\u202fBinotto said the team would investigate the strategic error.  \n\nSource: 2022 Monaco Grand Prix (Wikipedia)",
+      "latency_s": 2.68,
+      "tokens": 3526,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2022 Formula One World Championship",
+        "2022 Monaco Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Ferrari strategy errors Monaco Grand Prix 2022",
+            "season": 2022
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-10",
+      "category": "vector",
+      "question": "Why did Max Verstappen start so far back at the 2024 S\u00e3o Paulo Grand Prix?",
+      "answer": "Max Verstappen qualified 12th for the 2024 S\u00e3o\u202fPaulo Grand Prix, but a five\u2011place grid penalty for exceeding his power\u2011unit component allocation forced him to start from 17th on the grid. This penalty is why he began the race so far back.  \n\nSource: 2024 S\u00e3o\u202fPaulo Grand Prix (Wikipedia)",
+      "latency_s": 1.56,
+      "tokens": 3273,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Spanish Grand Prix",
+        "2024 S\u00e3o Paulo Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Max Verstappen started far back S\u00e3o Paulo Grand Prix 2024 why",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "both-01",
+      "category": "both",
+      "question": "Where did Hamilton finish at the 2021 Abu Dhabi Grand Prix, and why was the result controversial?",
+      "answer": "Lewis\u202fHamilton finished **2nd** (18 points) at the 2021 Abu\u202fDhabi Grand Prix.  \n\nThe result was controversial because, after Hamilton had led most of the race, a late\u2011race safety\u2011car period was handled unusually: race director Michael\u202fMasi allowed only the cars between the two title\u2011contenders to un\u2011lap themselves and then ended the safety\u2011car period early. This enabled Max\u202fVerstappen to restart on fresher tyres and overtake Hamilton on the final lap, sparking debate over the consistency of the procedures and accusations of bias.  \n\nSource: 2021 Abu Dhabi Grand Prix (Wikipedia)",
+      "latency_s": 2.08,
+      "tokens": 4332,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Abu Dhabi Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.position, r.points FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2021 AND ra.name ILIKE '%Abu Dhabi%' AND r.driver_id = 'hamilton';"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Abu Dhabi Grand Prix controversy Hamilton result",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "both-02",
+      "category": "both",
+      "question": "Who was classified as the winner of the 2024 Belgian Grand Prix, and why?",
+      "answer": "Lewis\u202fHamilton was classified as the winner of the 2024 Belgian Grand Prix. He inherited the victory after the original race\u2011winner, George\u202fRussell, was disqualified for his car being under the minimum weight limit, promoting Hamilton to first place.  \n\nSource: 2024 Belgian Grand Prix (Wikipedia)",
+      "latency_s": 1.97,
+      "tokens": 4713,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Belgian Grand Prix",
+        "2024 Canadian Grand Prix",
+        "2024 Spanish Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name, r.position FROM results r JOIN drivers d ON r.driver_id = d.driver_id JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2024 AND ra.name ILIKE '%Belgian%' AND r.position = 1;"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2024 Belgian Grand Prix why Hamilton won",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "both-03",
+      "category": "both",
+      "question": "Where did George Russell finish at the 2020 Sakhir Grand Prix, and why didn't he win?",
+      "answer": "George\u202fRussell finished **9th** at the 2020 Sakhir Grand Prix.  \n\nHe led the race for a spell after taking the lead from Valtteri\u202fBottas, but a tyre mix\u2011up by Mercedes left him on worn tyres. When the safety\u2011car period ended, Russell was the only front\u2011runner on fresh rubber and surged up to second place, but on lap\u202f78 his rear\u2011left tyre suffered a puncture. The puncture forced an extra pit stop, dropping him to 14th; he fought back to ninth in the closing laps. The tyre issue and the earlier pit\u2011stop error prevented him from staying in contention for the win.  \n\nSource: 2020 Sakhir Grand Prix (Wikipedia)",
+      "latency_s": 2.69,
+      "tokens": 7621,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Abu Dhabi Grand Prix",
+        "2020 Formula One World Championship",
+        "2020 Sakhir Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT position FROM results r JOIN races ra ON r.race_id=ra.race_id WHERE ra.season=2020 AND ra.name ILIKE '%Sakhir%' AND r.driver_id='george_russell';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT driver_id, first_name, last_name FROM drivers WHERE last_name ILIKE '%Russell%';"
+          }
+        },
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.position FROM results r JOIN races ra ON r.race_id=ra.race_id WHERE ra.season=2020 AND ra.name ILIKE '%Sakhir%' AND r.driver_id='russell';"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2020 Sakhir Grand Prix why George Russell did not win",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "both-04",
+      "category": "both",
+      "question": "From which grid position did Verstappen win the 2024 S\u00e3o Paulo Grand Prix, and what were the conditions?",
+      "answer": "Max Verstappen started from **grid position 17** and won the 2024 S\u00e3o\u202fPaulo Grand Prix.  \nThe race was held in **wet\u2011weather (rain\u2011affected) conditions**, making the victory a standout drive in tricky, slippery conditions.  \n\nSource: 2024 S\u00e3o\u202fPaulo Grand Prix (Wikipedia)",
+      "latency_s": 1.89,
+      "tokens": 4626,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2024 Spanish Grand Prix",
+        "2024 S\u00e3o Paulo Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT r.grid, r.position FROM results r JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2024 AND ra.name ILIKE '%S\u00e3o Paulo%' AND r.driver_id = 'max_verstappen';"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2024 S\u00e3o Paulo Grand Prix conditions rain Verstappen win",
+            "season": 2024
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "both-05",
+      "category": "both",
+      "question": "How many points did Verstappen score for winning the 2021 Belgian Grand Prix, and why?",
+      "answer": "Max\u202fVerstappen earned **12.5 championship points** for winning the 2021 Belgian Grand Prix.  \n\nThe race was stopped after only three laps (two behind the safety car) because of heavy rain, meaning less than 75\u202f% of the scheduled distance was completed. Under the 2021 regulations, a race that does not reach three\u2011quarters distance awards **half points** to the top ten finishers. Hence Verstappen received half of the normal 25\u2011point win reward.  \n\nSource: 2021 Belgian Grand Prix (Wikipedia)",
+      "latency_s": 2.41,
+      "tokens": 4811,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2021 Belgian Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT points FROM results r JOIN races ra ON r.race_id=ra.race_id WHERE ra.season=2021 AND ra.name ILIKE '%Belgian%' AND r.driver_id='max_verstappen';"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "2021 Belgian Grand Prix half points why race stopped",
+            "season": 2021
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "both-06",
+      "category": "both",
+      "question": "Who won the 2022 Monaco Grand Prix, and what happened to Leclerc?",
+      "answer": "Sergio\u202fP\u00e9rez won the 2022 Monaco Grand Prix.  \n\nCharles\u202fLeclerc, who had started from pole, lost the lead after a strategic mistake by Ferrari and fell to fourth place, finishing behind P\u00e9rez, Carlos\u202fSainz\u202fJr. and Max\u202fVerstappen. He later described the race as \u201ca freaking disaster.\u201d  \n\nSource: 2022 Monaco Grand Prix (Wikipedia)",
+      "latency_s": 1.96,
+      "tokens": 4706,
+      "actual_route": [
+        "sql",
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2022 Formula One World Championship",
+        "2022 French Grand Prix",
+        "2022 Monaco Grand Prix"
+      ],
+      "tool_calls": [
+        {
+          "name": "query_database",
+          "arguments": {
+            "sql": "SELECT d.first_name, d.last_name, r.position FROM results r JOIN drivers d ON r.driver_id = d.driver_id JOIN races ra ON r.race_id = ra.race_id WHERE ra.season = 2022 AND ra.name ILIKE '%Monaco%' AND r.position = 1"
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Leclerc Monaco 2022 what happened",
+            "season": 2022
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": false,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-11",
+      "category": "vector",
+      "question": "At which Grand Prix did Romain Grosjean's car split in two and catch fire?",
+      "answer": "Romain\u202fGrosjean\u2019s car split in two and caught fire at the **2020 Bahrain Grand Prix**.  \n\nSource: 2020 Bahrain Grand Prix (Wikipedia)",
+      "latency_s": 1.77,
+      "tokens": 3518,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2020 Bahrain Grand Prix",
+        "2020 Formula One World Championship"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "Grosjean car split in two caught fire Bahrain 2020",
+            "season": 2020
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": true,
+      "retrieval_ok": true
+    },
+    {
+      "id": "vec-12",
+      "category": "vector",
+      "question": "Why do Formula 1 cars throw sparks?",
+      "answer": "Formula\u202f1 cars generate sparks when the titanium (or other high\u2011temperature) skid\u2011blocks and the underside of the floor scrape the track surface. Modern cars run extremely low to the ground to maximise aerodynamic downforce. When the ride height is so low that the floor or the protective skid\u2011blocks contact the tarmac\u2014especially over bumps, kerbs or during heavy braking\u2014the metal heats up and produces visible sparks. The effect is most noticeable on circuits with high\u2011grip asphalt or abrasive curbs, where the friction quickly raises the metal temperature enough to ignite the sparks. \n\nSource: 2022 Formula One World Championship (Wikipedia)",
+      "latency_s": 1.59,
+      "tokens": 3361,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2018 Formula One World Championship",
+        "2019 Bahrain Grand Prix",
+        "2020 Formula One World Championship",
+        "2022 Formula One World Championship"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "why do Formula 1 cars throw sparks",
+            "season": null
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": false
+    }
+  ]
+}
