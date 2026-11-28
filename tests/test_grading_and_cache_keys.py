@@ -35,3 +35,15 @@ def test_cache_key_depends_on_model(monkeypatch):
 def test_different_seasons_never_share_a_cache_key():
     # The reason we use exact-match, not semantic, caching.
     assert service.cache_key("Verstappen wins in 2023?") != service.cache_key("Verstappen wins in 2024?")
+
+
+def test_judge_quote_verification():
+    from evals.judge import quote_found
+    evidence = ("Lewis Hamilton, who led the race until this point, was given a penalty for "
+                "entering the pit lane when it was closed, passing the lead to Gasly.\n"
+                "position=9, points=3.00, status=Finished")
+    assert quote_found("Lewis Hamilton... was given a penalty for entering the pit lane", evidence)
+    assert quote_found("points=3.00", evidence)
+    assert not quote_found("Hamilton was disqualified", evidence)        # invented support
+    assert not quote_found("Lewis Hamilton... was disqualified", evidence)  # one fragment invented
+    assert not quote_found("", evidence)

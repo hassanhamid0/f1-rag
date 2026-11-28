@@ -190,9 +190,18 @@ answer and the exact evidence the system saw, and lists unsupported claims:
 - It was **validated first**: it flagged both known leaks (the sparks answer, the Abu Dhabi
   un-lapping detail) and passed answers known to be grounded. A grader you haven't checked is
   just another source of error.
-- It is **noisy**: spot-checks found false positives (it flagged "the red flag was caused by
-  Leclerc's crash" although the evidence says exactly that). Treat its scores as estimates and
-  read the flagged claims. Planned fix: make it quote the supporting evidence for each claim.
+- **Version 1 was noisy.** It just listed "unsupported claims", and spot-checks found false
+  positives (it flagged "the red flag was caused by Leclerc's crash" although the evidence says
+  exactly that: the support was buried in long evidence).
+- **Version 2 must show its work.** It splits the answer into claims and *quotes* the evidence
+  for each one. Our code then checks every quote really is in the evidence (plain string
+  matching; quotes trimmed with "..." must have every fragment present). A claim counts as
+  supported only with a verified quote, so the judge can neither overlook support (it has to
+  look for a quote) nor invent it (fake quotes fail the check). SQL rows are shown as
+  `column=value` lines so they can be quoted exactly.
+- Remaining limit: a verified quote proves the text *exists*, not that it fully *proves* the
+  claim (e.g. "dropped to the back of the field" was accepted from "emerging in 14th").
+  Still read the flagged claims rather than trusting the number alone.
 - Run it with `python -m evals.judge evals/results/<run>.json` (writes `<run>.judge.json`).
 
 Two lessons from building them:

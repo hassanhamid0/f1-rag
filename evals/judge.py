@@ -4,7 +4,10 @@ Usage:
     python -m evals.judge evals/results/<run>.json [--ids vec-04 vec-12]
 
 For every answer, a *different* model (JUDGE_MODEL) gets the question, the answer and the exact
-evidence the system saw, and lists claims the evidence doesn't support. The evidence is rebuilt
+evidence the system saw. It splits the answer into claims and must quote the evidence that
+supports each one; quotes are then verified by string matching, so a claim counts as supported
+only with a real quote. (A first version that just listed "unsupported claims" produced false
+positives when the support was buried in long evidence.) The evidence is rebuilt
 offline: SQL queries are re-run and searches replayed (both deterministic, valid while data and
 corpus are unchanged since the run).
 
@@ -15,25 +18,31 @@ model also has its own free-tier daily quota.
 import argparse
 import json
 import os
+import re
 import time
 from pathlib import Path
 
-from evals.run_evals import SECONDS_BETWEEN_QUESTIONS
+from evals.run_evals import normalise
 from f1rag.llm import client
 
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "qwen/qwen3.8-27b")
+JUDGE_PAUSE_SECONDS = 45  # judge replies are ~500-900 tokens; free tier: 1,000 output tokens/min
 
 JUDGE_PROMPT = """You check whether an answer from a Formula 1 question-answering system is
 grounded in its evidence. The evidence is everything the system retrieved: SQL query results
-and text passages. List every factual claim in the ANSWER that the EVIDENCE does not support.
+and text passages.
 
-Do NOT flag:
+Split the ANSWER into its factual claims. For each claim, search the EVIDENCE for support and
+copy the supporting text EXACTLY (a short verbatim excerpt, at most 20 words; for SQL results
+quote the relevant "column=value" text, e.g. "points=3.00"). If nothing in the evidence supports
+the claim, use null.
+
+Skip, and do not list:
 - unit or format conversions (e.g. 90275 ms written as 1:30.275, a position number as "second");
 - general F1 vocabulary (e.g. that pole position means starting first);
 - source citations, or statements that the data does not contain the answer.
 
-Reply with JSON only: {{"unsupported_claims": ["..."], "grounded": true or false}}
-"grounded" is true only if "unsupported_claims" is empty.
+Reply with JSON only: {{"claims": [{{"claim": "...", "evidence_quote": "..." or null}}]}}
 
 QUESTION: {question}
 
@@ -42,6 +51,21 @@ EVIDENCE:
 
 ANSWER:
 {answer}"""
+
+
+def _norm(text: str) -> str:
+    return normalise(text).replace('"', "").replace("\u201c", "").replace("\u201d", "").strip(" .")
+
+
+def quote_found(quote: str, evidence: str) -> bool:
+    """Is the judge's quote really in the evidence? Guards against the judge inventing support.
+
+    Judges shorten quotes with ellipses ("Hamilton... was given a penalty"), so the quote is
+    split at each ellipsis and every fragment must appear in the evidence (normalised text,
+    first 60 characters of each fragment)."""
+    fragments = [f for f in re.split(r"\.\.\.|\u2026", quote) if len(_norm(f)) >= 4]
+    evidence = _norm(evidence)
+    return bool(fragments) and all(_norm(f)[:60] in evidence for f in fragments)
 
 
 def rebuild_evidence(record: dict, retrieval: str) -> str:
@@ -53,7 +77,12 @@ def rebuild_evidence(record: dict, retrieval: str) -> str:
     for call in record["tool_calls"]:
         args = call["arguments"]
         if call["name"] == "query_database":
-            parts.append(f"[SQL] {args.get('sql', '')}\n{json.dumps(run_sql(args.get('sql', '')))}")
+            result = run_sql(args.get("sql", ""))
+            # One "column=value" line per row, so the judge can quote results verbatim
+            # (quotes from a JSON layout like "points": ["3.00"] never match the text).
+            rows = [", ".join(f"{c}={v}" for c, v in zip(result.get("columns", []), row))
+                    for row in result.get("rows", [])]
+            parts.append(f"[SQL] {args.get('sql', '')}\n" + ("\n".join(rows) or str(result)))
         elif call["name"] == "search_race_reports":
             for hit in search_text(args.get("query", ""), season=args.get("season"), mode=retrieval):
                 parts.append(f"[PASSAGE] {hit['content']}")
@@ -61,15 +90,20 @@ def rebuild_evidence(record: dict, retrieval: str) -> str:
 
 
 def judge(record: dict, retrieval: str) -> dict:
+    evidence = rebuild_evidence(record, retrieval)
     prompt = JUDGE_PROMPT.format(question=record["question"], answer=record["answer"],
-                                 evidence=rebuild_evidence(record, retrieval))
+                                 evidence=evidence)
     response = client().chat.completions.create(
         model=JUDGE_MODEL, messages=[{"role": "user", "content": prompt}],
         temperature=0, response_format={"type": "json_object"},
+        max_tokens=900,  # qwen's free tier allows only 1,000 output tokens per minute
     )
-    verdict = json.loads(response.choices[0].message.content)
-    verdict["grounded"] = bool(verdict.get("grounded")) and not verdict.get("unsupported_claims")
-    return verdict
+    claims = json.loads(response.choices[0].message.content).get("claims", [])
+    # A claim counts as supported only if the judge quoted evidence AND the quote is verifiably
+    # in the evidence (the second check is plain string matching, not another LLM call).
+    unsupported = [c.get("claim", "") for c in claims
+                   if not quote_found(c.get("evidence_quote") or "", evidence)]
+    return {"claims": claims, "unsupported_claims": unsupported, "grounded": not unsupported}
 
 
 def main() -> None:
@@ -82,26 +116,37 @@ def main() -> None:
 
     run = json.loads(args.run.read_text())
     records = [r for r in run["records"] if r.get("answer") and (not args.ids or r["id"] in args.ids)]
+    # Targeted runs (--ids) go to a separate file so they never overwrite a full judgement.
+    out = args.run.with_name(args.run.stem + (".judge-ids.json" if args.ids else ".judge.json"))
     verdicts = {}
+
     for i, record in enumerate(records, 1):
         try:
-            verdicts[record["id"]] = verdict = judge(record, run.get("retrieval", "vector"))
+            verdict = judge(record, run.get("retrieval", "vector"))
         except RateLimitError as exc:
             print(f"Rate limit reached at {record['id']}, stopping.\n  {exc}")
             break
-        claims = "; ".join(verdict.get("unsupported_claims", []))[:200]
-        print(f"[{i}/{len(records)}] {record['id']}: grounded={'✓' if verdict['grounded'] else '✗'}"
-              + (f"  unsupported: {claims}" if claims else ""))
-        if i < len(records):
-            time.sleep(SECONDS_BETWEEN_QUESTIONS / 2)
-
-    if verdicts:
-        grounded = sum(v["grounded"] for v in verdicts.values())
-        print(f"\nJudge: {JUDGE_MODEL}  grounded: {grounded}/{len(verdicts)}")
-        out = args.run.with_name(args.run.stem + ".judge.json")
+        except Exception as exc:  # e.g. a reply cut off by max_tokens -> invalid JSON
+            verdict = {"error": f"{exc.__class__.__name__}: {exc}"[:300], "grounded": None}
+        verdicts[record["id"]] = verdict
+        # Save after every answer, so a crash never loses a whole judging run.
         out.write_text(json.dumps({"judge_model": JUDGE_MODEL, "verdicts": verdicts}, indent=2))
-        print(f"saved {out}")
 
+        if verdict["grounded"] is None:
+            print(f"[{i}/{len(records)}] {record['id']}: judge error ({verdict['error'][:120]})")
+        else:
+            claims = "; ".join(verdict["unsupported_claims"])[:200]
+            print(f"[{i}/{len(records)}] {record['id']}: grounded={'✓' if verdict['grounded'] else '✗'}"
+                  + (f"  unsupported: {claims}" if claims else ""))
+        if i < len(records):
+            time.sleep(JUDGE_PAUSE_SECONDS)
+
+    judged = [v for v in verdicts.values() if v["grounded"] is not None]
+    if judged:
+        errors = len(verdicts) - len(judged)
+        print(f"\nJudge: {JUDGE_MODEL}  grounded: {sum(v['grounded'] for v in judged)}/{len(judged)}"
+              + (f"  ({errors} judge errors excluded)" if errors else ""))
+        print(f"saved {out}")
 
 if __name__ == "__main__":
     main()
