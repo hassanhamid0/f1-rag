@@ -123,10 +123,19 @@ def run_tool(name: str, arguments: dict) -> object:
     return {"error": f"Unknown tool: {name}"}
 
 
-def ask(question: str) -> Answer:
+MAX_HISTORY_TURNS = 3  # earlier exchanges sent with a follow-up question
+
+
+def ask(question: str, history: list[tuple[str, str]] | None = None) -> Answer:
+    """Answer a question. `history` holds earlier (question, answer) pairs of the conversation,
+    so follow-ups like "and in 2024?" can be resolved. Only the text of earlier turns is sent,
+    not their tool results, which would multiply the token cost."""
     start = time.perf_counter()
-    messages = [{"role": "system", "content": system_prompt()},
-                {"role": "user", "content": question}]
+    messages = [{"role": "system", "content": system_prompt()}]
+    for past_question, past_answer in (history or [])[-MAX_HISTORY_TURNS:]:
+        messages += [{"role": "user", "content": past_question},
+                     {"role": "assistant", "content": past_answer}]
+    messages.append({"role": "user", "content": question})
     calls: list[ToolCall] = []
     tokens = 0
 

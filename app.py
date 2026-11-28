@@ -105,7 +105,8 @@ if question:
     st.chat_message("user").write(question)
     with st.chat_message("assistant"), st.spinner("Thinking..."):
         try:
-            answer, cached = answer_question(question, st.session_state.session_id)
+            history = [(q, a.text) for q, a, _ in st.session_state.history]
+            answer, cached = answer_question(question, st.session_state.session_id, history)
         except LimitReached as exc:
             st.warning(str(exc))
             st.stop()

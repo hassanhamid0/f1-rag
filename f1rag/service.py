@@ -71,22 +71,29 @@ def check_limits(conn, session_id: str) -> None:
                            "Previously asked questions still work; please try new ones later.")
 
 
-def answer_question(question: str, session_id: str) -> tuple[Answer, bool]:
-    """Return (answer, came_from_cache). Raises LimitReached if a usage limit applies."""
+def answer_question(question: str, session_id: str,
+                    history: list[tuple[str, str]] | None = None) -> tuple[Answer, bool]:
+    """Return (answer, came_from_cache). Raises LimitReached if a usage limit applies.
+
+    With conversation history the cache is skipped in both directions: "and in 2024?" means
+    something different in every conversation, so caching it by its text would be wrong.
+    """
     key = cache_key(question)
+    use_cache = not history
     with connect(autocommit=True) as conn:
         row = conn.execute("SELECT answer FROM answer_cache WHERE cache_key = %s",
-                           (key,)).fetchone()
+                           (key,)).fetchone() if use_cache else None
         if row:
             answer, cached = _from_json(row[0]), True
         else:
             check_limits(conn, session_id)
-            answer, cached = ask(question), False
-            conn.execute(
-                "INSERT INTO answer_cache (cache_key, question, model, answer) "
-                "VALUES (%s, %s, %s, %s) ON CONFLICT (cache_key) DO NOTHING",
-                (key, question, model_name(), _to_json(answer)),
-            )
+            answer, cached = ask(question, history), False
+            if use_cache:
+                conn.execute(
+                    "INSERT INTO answer_cache (cache_key, question, model, answer) "
+                    "VALUES (%s, %s, %s, %s) ON CONFLICT (cache_key) DO NOTHING",
+                    (key, question, model_name(), _to_json(answer)),
+                )
         conn.execute(
             "INSERT INTO query_log (session_id, question, tools, latency_s, tokens, cached) "
             "VALUES (%s, %s, %s, %s, %s, %s)",

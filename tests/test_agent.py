@@ -88,3 +88,14 @@ def test_invalid_tool_call_is_retried_with_a_correction(monkeypatch):
     patch(monkeypatch, NS(chat=NS(completions=NS(create=create))))
     assert agent.ask("q").text == "fixed"
     assert "The only tools are" in state["last_messages"][-1]["content"]
+
+
+
+def test_history_is_sent_before_the_new_question(monkeypatch):
+    client, seen = fake_llm(lambda n, _: text_message("8 wins"))
+    patch(monkeypatch, client)
+    history = [(f"old question {i}", f"old answer {i}") for i in range(5)]
+    agent.ask("And in 2024?", history)
+    contents = [m["content"] for m in seen[0]["messages"]]
+    assert contents[-1] == "And in 2024?"
+    assert "old answer 4" in contents and "old question 1" not in contents  # last 3 turns only

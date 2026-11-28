@@ -332,6 +332,11 @@ The UI calls `answer_question()`, which wraps the agent:
    whether it was cached. Useful queries:
    `SELECT COUNT(*), AVG(latency_s), SUM(tokens) FROM query_log WHERE NOT cached;`
 
+4. **Conversation memory.** The UI passes the last 3 exchanges (questions and final answers,
+   not tool results, which would multiply tokens) so follow-ups like "And in 2024?" work.
+   Follow-ups **skip the cache** both ways: "And in 2024?" means something different in every
+   conversation, so caching it by its text would serve wrong answers.
+
 The evals call `agent.ask()` directly, so they always measure the real system, never the cache.
 **After changing prompts, data or chunking, clear the cache** (`TRUNCATE answer_cache;`) or old
 answers will keep being served.

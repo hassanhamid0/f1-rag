@@ -29,7 +29,7 @@ def isolated(monkeypatch):
     model, session = f"test-model-{uuid.uuid4().hex}", f"test-{uuid.uuid4().hex}"
     asked = []
 
-    def fake_ask(question):
+    def fake_ask(question, history=None):
         asked.append(question)
         return Answer("19 wins", [ToolCall("query_database", {"sql": "SELECT 19"},
                                            {"columns": ["n"], "rows": [["19"]]})], 1.5, 1234)
@@ -77,3 +77,12 @@ def test_every_question_is_logged(isolated):
         rows = conn.execute("SELECT tokens, cached FROM query_log WHERE session_id = %s "
                             "ORDER BY id", (session,)).fetchall()
     assert rows == [(1234, False), (0, True)]
+
+
+
+def test_follow_up_questions_skip_the_cache(isolated):
+    session, asked = isolated
+    history = [("How many wins did Verstappen get in 2023?", "19 wins")]
+    _, cached_1 = service.answer_question("And in 2024?", session, history)
+    _, cached_2 = service.answer_question("And in 2024?", session, history)
+    assert (cached_1, cached_2) == (False, False) and len(asked) == 2
