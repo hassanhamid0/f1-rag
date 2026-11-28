@@ -71,8 +71,11 @@ TOOLS = [
                 "properties": {
                     "query": {"type": "string",
                               "description": "What to search for, e.g. 'Ferrari strategy errors'."},
-                    "season": {"type": "integer",
-                               "description": "Only search this season (2018-2025), if known."},
+                    # Models often send null for an optional argument that doesn't apply, and
+                    # Groq rejects the whole call if the schema doesn't allow it, so allow null.
+                    "season": {"type": ["integer", "null"],
+                               "description": "Only search this season (2018-2025). "
+                                              "Use null if the question isn't about one season."},
                 },
                 "required": ["query"],
             },

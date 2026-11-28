@@ -72,7 +72,8 @@ against the database). `python -m evals.run_evals` measures:
 - **Retrieval hit rate**: for text questions, was the right article in the top 5 chunks?
 - **Answer accuracy**: does the answer contain the key facts?
 
-Results (29 questions, `gpt-oss-120b` on Groq, corpus of 1,918 chunks):
+Results (29 questions, `gpt-oss-120b` on Groq, corpus of 1,918 chunks; two more questions
+were added after a bug found in real use, to be included in the next run):
 
 | Category | Questions | Routing (needed tools used) | Exact routing | Retrieval hit | Answer accuracy |
 |---|---|---|---|---|---|

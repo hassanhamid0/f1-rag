@@ -1,5 +1,6 @@
 """Streamlit chat UI.  Run with:  streamlit run app.py"""
 
+import openai
 import streamlit as st
 
 from f1rag.agent import Answer, ask
@@ -56,7 +57,11 @@ question = st.chat_input("Ask a question about F1") or clicked
 if question:
     st.chat_message("user").write(question)
     with st.chat_message("assistant"), st.spinner("Thinking..."):
-        answer = ask(question)
+        try:
+            answer = ask(question)
+        except openai.APIError as exc:  # rate limits, rejected tool calls, provider outages
+            st.error(f"The language model request failed, please try again. ({exc.__class__.__name__})")
+            st.stop()
         st.write(answer.text)
         show_work(answer)
     st.session_state.history.append((question, answer))
