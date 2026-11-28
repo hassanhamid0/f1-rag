@@ -119,6 +119,25 @@ gets slow at millions. An **HNSW index** (Hierarchical Navigable Small World) bu
 of vectors that lets search jump quickly toward the nearest neighbours. It's *approximate*
 (it could occasionally miss the true closest match) but extremely accurate in practice.
 
+### Hybrid search: vector + keyword, merged with RRF
+
+Vector search matches *meaning*, but can blur away rare exact words ("unlap", "Masi"). Keyword
+search (Postgres **full-text search**) is the opposite: precise on exact words, blind to synonyms.
+We run both and merge them:
+
+- **Keyword half:** each chunk has a `content_tsv` column, a `tsvector` (its words stemmed,
+  stop-words removed, e.g. "protested" -> "protest"), kept in sync automatically as a generated
+  column and indexed with GIN. The query matches chunks containing *any* of its words, ranked by
+  `ts_rank` (more and rarer matching words = higher).
+- **Reciprocal Rank Fusion (RRF):** take the top 20 from each list; a chunk scores
+  `1 / (60 + rank)` in each list it appears in; add them up; return the top 5. A chunk near the
+  top of *either* list rises; near the top of *both* rises most. RRF only uses ranks, so we never
+  have to compare a cosine similarity with a keyword score (different scales).
+
+Measured by replaying 44 saved searches from past eval runs (no LLM tokens): evidence improved
+41 -> 42 with no regressions. It fixed the Abu Dhabi 2021 case, where vector search missed the
+passage about un-lapping cars that keyword search found.
+
 ### Tool calling (how the router works)
 
 Modern LLMs support **tool calling** (also called function calling). We describe tools to the
@@ -229,7 +248,7 @@ f1-rag/
 │   ├── ask.py                  ask a question from the terminal
 │   ├── tools/
 │   │   ├── sql_tool.py         schema description for the LLM + safe query execution
-│   │   └── vector_tool.py      similarity search over text chunks
+│   │   └── vector_tool.py      hybrid search (vector + keyword, RRF) over text chunks
 │   └── ingest/                 one-off scripts that fill the database
 │       ├── jolpica.py          F1 results API client (pagination, rate limits, cache)
 │       ├── load_structured.py  API JSON -> results/qualifying/standings tables
@@ -329,8 +348,9 @@ LLM instead of crashing, so it can read "column does not exist" and fix its own 
 4. The LLM calls `query_database` again for Hamilton's result in race 140: **position 2**.
 5. It recognises an explanation is needed ("why controversial") and calls
    `search_race_reports(query="2021 Abu Dhabi Grand Prix controversy Hamilton", season=2021)`.
-6. `vector_tool.search_text` embeds the query, runs `ORDER BY embedding <=> query LIMIT 5`
-   on 2021 chunks only, and returns passages about Michael Masi's safety-car decisions.
+6. `vector_tool.search_text` embeds the query, takes the top 20 chunks by meaning and the top 20
+   by keywords (2021 only), fuses them with RRF, and returns the best 5: passages about Michael
+   Masi's safety-car decisions and Mercedes' protest.
 7. The LLM writes the answer from those results and names the source article.
 8. `ask()` returns an `Answer` with the text, every tool call, and the latency (about 8 s).
    The UI shows it with a "How I answered this" panel.
@@ -411,4 +431,7 @@ psql -d f1rag                                  # explore the database by hand
 | **Groundedness** | Whether an answer contains only facts supported by the retrieved data |
 | **Idempotent** | Running something twice has the same effect as running it once |
 | **Upsert** | Insert a row, or update it if it already exists |
+| **Hybrid search** | Combining vector (meaning) and keyword (exact words) search |
+| **Full-text search** | Postgres keyword search over stemmed words (`tsvector` / `tsquery`) |
+| **RRF** | Reciprocal Rank Fusion: merge ranked lists by summing 1/(60 + rank) |
 | **Top-k** | The k best matches returned by a search (here k = 5) |

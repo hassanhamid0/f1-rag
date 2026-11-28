@@ -118,6 +118,12 @@ CREATE TABLE IF NOT EXISTS text_chunks (
 CREATE INDEX IF NOT EXISTS text_chunks_embedding_idx
     ON text_chunks USING hnsw (embedding vector_cosine_ops);
 
+-- Full-text search for the keyword half of hybrid search. A generated column keeps the
+-- searchable form (stemmed words, stop-words removed) in sync with `content` automatically.
+ALTER TABLE text_chunks ADD COLUMN IF NOT EXISTS content_tsv TSVECTOR
+    GENERATED ALWAYS AS (to_tsvector('english', content)) STORED;
+CREATE INDEX IF NOT EXISTS text_chunks_content_tsv_idx ON text_chunks USING gin (content_tsv);
+
 -- ---------- App tables: answer cache and query log ----------
 
 -- Exact-match cache of final answers. key = hash of (model + normalised question).

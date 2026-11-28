@@ -21,9 +21,9 @@ free-tier LLM.
 flowchart LR
     U[User question] --> R{LLM router<br/>tool calling}
     R -->|stats| SQL[Text-to-SQL tool]
-    R -->|why / context| VS[Vector search tool]
+    R -->|why / context| VS[Hybrid search tool]
     SQL -->|read-only role| PG[(Postgres<br/>results, qualifying,<br/>standings)]
-    VS -->|cosine similarity| PGV[(pgvector<br/>Wikipedia chunks)]
+    VS -->|vector + keyword, RRF| PGV[(pgvector + full-text<br/>Wikipedia chunks)]
     SQL --> R
     VS --> R
     R --> A[Answer + tools used]
@@ -57,9 +57,11 @@ pgvector extension), so there is a single store to run and back up.
   3. a single-statement check and a 50-row cap.
 
   SQL errors are returned to the LLM so it can correct its query.
-- **Vector search** (`f1rag/tools/vector_tool.py`): embeds the question (with BGE's query
-  instruction prefix) and returns the top-5 chunks by cosine similarity, optionally filtered
-  by season.
+- **Hybrid search** (`f1rag/tools/vector_tool.py`): combines vector search (BGE embedding of the
+  question, cosine similarity via pgvector) with Postgres full-text keyword search, merged by
+  Reciprocal Rank Fusion, optionally filtered by season. Keyword search recovers passages with
+  rare exact terms that embeddings blur; replaying past eval searches showed better evidence
+  with no regressions.
 
 **Router** (`f1rag/agent.py`): an LLM with tool calling decides which tool(s) to call, runs them
 in a loop (so it can use both, or retry a failed query), and answers only from tool results.
@@ -105,8 +107,8 @@ What the evals decided:
   "I don't know", even with a stricter grounding prompt. Default effort is kept; low effort is
   an opt-in setting (`LLM_REASONING_EFFORT`).
 - **Ungrounded details.** The evidence metric showed one correct answer (Abu Dhabi 2021) using a
-  detail missing from the retrieved passages, i.e. from model memory. Next: hybrid keyword +
-  vector retrieval and an LLM-as-judge groundedness check.
+  detail missing from the retrieved passages, i.e. from model memory. Hybrid keyword + vector
+  search now retrieves that passage; an LLM-as-judge groundedness check is next.
 
 What the evals changed:
 - **Chunking.** The baseline missed a key fact because short chunks ("Race", 291 characters)
@@ -122,9 +124,10 @@ What the evals changed:
 
 ### Tests
 
-`pytest` runs 29 unit and integration tests without calling the LLM: parsing, chunking, the eval
+`pytest` runs 35 unit and integration tests without calling the LLM: parsing, chunking, the eval
 grader, cache keys, the agent loop with a fake LLM client (tool calls, step-limit fallback,
-invalid-tool-call recovery), and every text-to-SQL safety layer against a real Postgres.
+invalid-tool-call recovery), every text-to-SQL safety layer, the answer cache and limits, and hybrid search against a real
+Postgres.
 GitHub Actions runs them on each push against a `pgvector/pgvector:pg18` service container.
 
 ## Running it locally
