@@ -289,6 +289,8 @@ psql -d f1rag                                  # explore the database by hand
 | `The model ... does not exist` | provider retired the model | pick one from the provider's model list, set `LLM_MODEL` |
 | `... is not set` | missing value in `.env` | compare with `.env.example` |
 | `429 ... tokens per day (TPD)` from Groq | free tier daily cap (~200k tokens, about one full eval run) | wait (it's a rolling 24 h window) or use `--ids` / `--only` for smaller runs; partial results are saved |
+| `Tool call validation failed ... did not match schema` | the model sent an argument the tool schema doesn't allow (e.g. `null` for an optional field) | loosen the schema in `TOOLS` in `agent.py` (optional fields should allow `null`) |
+| Answer is "I don't know" for a general F1 question | the corpus only has race and season reports, so there's nothing on how cars work | expected behaviour (grounding); add technical articles to the corpus to cover it |
 | `permission denied for table ...` from SQL tool | table not granted to `f1rag_reader` | add it to `sql/readonly_role.sql`, re-run it |
 
 ---
