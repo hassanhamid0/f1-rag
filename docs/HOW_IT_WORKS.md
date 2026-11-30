@@ -155,6 +155,13 @@ This loop of *think, act, observe* is what's called an **agent**. Routing is don
 LLM reading the tool descriptions and system prompt, not by hard-coded if/else rules, which is
 why it can handle "both" questions and retry a failed SQL query on its own.
 
+The LLM decides *what* to do, but hard limits live in code, because the model doesn't always
+follow the prompt. `agent.py` allows at most 6 LLM <-> tool round trips (`MAX_STEPS`) and 2
+race-report searches per question (`MAX_SEARCHES`). A third search gets a short "search limit
+reached" reply instead of passages. Without this, the model once searched five times on a
+question the data can't answer, and the growing conversation went over Groq's per-minute
+token limit.
+
 ### Evals
 
 An LLM system can't be unit-tested like normal code: the same question can produce different
@@ -216,7 +223,8 @@ answer and the exact evidence the system saw, and lists unsupported claims:
 Two lessons from building them:
 - **Read the failures before trusting the score.** One "wrong" answer was correct: the model
   wrote "safety‑car" with a Unicode non-breaking hyphen, which the keyword check missed. The
-  grader now normalises dashes and spaces. Evals have bugs too.
+  grader now normalises dashes, spaces and curly apostrophes ("I don’t know"). Evals have
+  bugs too.
 - **Don't tune the system to one test question** (overfitting to the eval). Fix causes that
   explain a pattern of failures, then check the whole set didn't get worse.
 
@@ -348,7 +356,7 @@ answers will keep being served.
 `tests/` holds tests that never call the LLM, so they're free, fast and deterministic:
 - **unit tests**: lap-time parsing, chunking rules, the eval grader, cache-key normalisation,
   and the agent loop driven by a *fake* LLM client (scripted replies) to test tool calls, the
-  step-limit fallback and recovery from invalid tool calls;
+  step-limit fallback, the search cap and recovery from invalid tool calls;
 - **integration tests** (`test_sql_safety.py`): every safety layer against a real Postgres.
   Skipped automatically if no database is reachable.
 
@@ -441,6 +449,7 @@ psql -d f1rag                                  # explore the database by hand
 | `The model ... does not exist` | provider retired the model | pick one from the provider's model list, set `LLM_MODEL` |
 | `... is not set` | missing value in `.env` | compare with `.env.example` |
 | `429 ... tokens per day (TPD)` from Groq | free tier daily cap (~200k tokens, about one full eval run) | wait (it's a rolling 24 h window) or use `--ids` / `--only` for smaller runs; partial results are saved |
+| `413 Request too large ... tokens per minute (TPM)` from Groq | one request (the whole conversation so far) is over the 8k tokens-per-minute limit, usually after many searches | check `MAX_SEARCHES` in `agent.py` is enforced; fewer or shorter passages (`k` in `search_text`) also shrink requests |
 | `Tool call validation failed ... did not match schema` | the model sent an argument the tool schema doesn't allow (e.g. `null` for an optional field) | loosen the schema in `TOOLS` in `agent.py` (optional fields should allow `null`) |
 | Answer is "I don't know" for a general F1 question | the corpus only has race and season reports, so there's nothing on how cars work | expected behaviour (grounding); add technical articles to the corpus to cover it |
 | `permission denied for table ...` from SQL tool | table not granted to `f1rag_reader` | add it to `sql/readonly_role.sql`, re-run it |

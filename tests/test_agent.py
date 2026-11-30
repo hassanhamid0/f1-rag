@@ -46,12 +46,25 @@ def test_step_limit_forces_a_final_answer(monkeypatch):
     # The model keeps calling tools forever; the agent must still return a real answer.
     client, seen = fake_llm(lambda n, kw: text_message("best effort answer")
                             if kw.get("tool_choice") == "none"
-                            else tool_call_message("search_race_reports", '{"query": "x"}'))
+                            else tool_call_message("query_database", '{"sql": "SELECT 1"}'))
     patch(monkeypatch, client)
     answer = agent.ask("Endless question")
     assert answer.text == "best effort answer"
     assert len(answer.tool_calls) == agent.MAX_STEPS
     assert seen[-1]["tool_choice"] == "none"
+
+
+def test_search_limit_is_enforced_in_code(monkeypatch):
+    # The model ignored the prompt's "search at most twice" on an out-of-scope question; five
+    # searches pushed one request past Groq's 8k tokens-per-minute cap (413 error).
+    client, seen = fake_llm(lambda n, _: text_message("I don't know") if n == 5
+                            else tool_call_message("search_race_reports", '{"query": "sparks"}'))
+    patch(monkeypatch, client, tool_result=[{"title": "t", "text": "passage"}])
+    answer = agent.ask("Why do cars spark?")
+    assert answer.text == "I don't know"
+    assert len(answer.tool_calls) == agent.MAX_SEARCHES  # refused searches aren't recorded
+    last_tool_reply = seen[-1]["messages"][-1]
+    assert "Search limit reached" in last_tool_reply["content"]
 
 
 def test_malformed_tool_arguments_do_not_crash(monkeypatch):

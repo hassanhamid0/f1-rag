@@ -22,6 +22,9 @@ from f1rag.tools.sql_tool import describe_schema, run_sql
 from f1rag.tools.vector_tool import search_text
 
 MAX_STEPS = 6  # safety limit on LLM <-> tool round trips per question
+MAX_SEARCHES = 2  # race-report searches allowed per question (enforced in code, not just asked)
+SEARCH_LIMIT_MESSAGE = {"error": f"Search limit reached ({MAX_SEARCHES} per question). Answer "
+                                 "from the results you already have, or say you don't know."}
 
 SYSTEM_PROMPT = """You are an expert Formula 1 assistant. Answer questions using ONLY the
 results of your tools, never from memory. The data covers the 2018-2025 seasons.
@@ -137,6 +140,7 @@ def ask(question: str, history: list[tuple[str, str]] | None = None) -> Answer:
                      {"role": "assistant", "content": past_answer}]
     messages.append({"role": "user", "content": question})
     calls: list[ToolCall] = []
+    searches = 0
     tokens = 0
 
     def complete(**options):
@@ -172,8 +176,17 @@ def ask(question: str, history: list[tuple[str, str]] | None = None) -> Answer:
                 arguments = json.loads(tool_call.function.arguments or "{}")
             except json.JSONDecodeError:
                 arguments = {}
-            result = run_tool(tool_call.function.name, arguments)
-            calls.append(ToolCall(tool_call.function.name, arguments, result))
+            name = tool_call.function.name
+            if name == "search_race_reports" and searches >= MAX_SEARCHES:
+                # The prompt asks for at most two searches, but on out-of-scope questions the
+                # model ignored it: 5 searches of ~1.7k tokens each grew one request past
+                # Groq's 8k tokens-per-minute cap. So refuse in code. Refused calls aren't
+                # recorded, so the evals' replay of "what the model saw" stays exact.
+                result = SEARCH_LIMIT_MESSAGE
+            else:
+                searches += name == "search_race_reports"
+                result = run_tool(name, arguments)
+                calls.append(ToolCall(name, arguments, result))
             messages.append({"role": "tool", "tool_call_id": tool_call.id,
                              "content": json.dumps(result, default=str)})
 
