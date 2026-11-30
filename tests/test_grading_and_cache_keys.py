@@ -14,6 +14,11 @@ def test_grader_ignores_hyphenation():
     assert check_answer("allowed lapped cars to un\u2011lap themselves", [["unlap"]])
 
 
+def test_grader_handles_curly_apostrophes():
+    # The model answered "I don\u2019t know" (U+2019); the expected keyword is "don't know".
+    assert check_answer("I don\u2019t know.", [["don't know"]])
+
+
 def test_grader_needs_every_group():
     assert not check_answer("Verstappen won", [["Verstappen"], ["19"]])
 

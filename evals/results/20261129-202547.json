@@ -1,0 +1,45 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "retrieval": "hybrid",
+  "reasoning_effort": "default",
+  "records": [
+    {
+      "id": "vec-12",
+      "category": "vector",
+      "question": "Why do Formula 1 cars throw sparks?",
+      "answer": "I don\u2019t know.",
+      "latency_s": 16.38,
+      "tokens": 12382,
+      "actual_route": [
+        "vector"
+      ],
+      "retrieved_titles": [
+        "2018 Formula One World Championship",
+        "2019 Formula One World Championship",
+        "2021 Abu Dhabi Grand Prix",
+        "2021 Formula One World Championship",
+        "2021 Hungarian Grand Prix",
+        "2022 Formula One World Championship"
+      ],
+      "tool_calls": [
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "why do Formula 1 cars throw sparks",
+            "season": null
+          }
+        },
+        {
+          "name": "search_race_reports",
+          "arguments": {
+            "query": "sparks from the floor of Formula 1 cars",
+            "season": null
+          }
+        }
+      ],
+      "route_ok": true,
+      "route_exact": true,
+      "answer_ok": false
+    }
+  ]
+}

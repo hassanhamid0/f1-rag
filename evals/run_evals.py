@@ -42,8 +42,12 @@ SECONDS_BETWEEN_QUESTIONS = 25
 DASHES_AND_SPACES = re.compile(r"[\s\-‐-―  ]+")
 
 
+# Same for curly apostrophes: the model wrote "I don’t know", the keyword is "don't know".
+CURLY_APOSTROPHES = re.compile("[‘’ʼ]")
+
+
 def normalise(text: str) -> str:
-    return DASHES_AND_SPACES.sub(" ", text.lower())
+    return DASHES_AND_SPACES.sub(" ", CURLY_APOSTROPHES.sub("'", text.lower()))
 
 
 def check_answer(text: str, must_contain: list[list[str]]) -> bool:

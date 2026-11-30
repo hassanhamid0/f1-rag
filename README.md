@@ -90,8 +90,8 @@ against the database). `python -m evals.run_evals` measures:
 - **Answer accuracy**: does the answer contain the key facts?
 
 Final results (`gpt-oss-120b` on Groq at default reasoning effort, hybrid search, 1,918
-chunks; 30 of the 31 questions ran before the free tier's daily token cap; the last one, an
-out-of-scope question, is reported separately below):
+chunks; 30 of the 31 questions ran in one session before the free tier's daily token cap; the
+last one, an out-of-scope question, ran the next day and is reported below the table):
 
 | Category | Questions | Routing (needed tools used) | Exact routing | Retrieval hit | Evidence | Answer accuracy | Grounded (judge + human review) |
 |---|---|---|---|---|---|---|---|
@@ -101,8 +101,9 @@ out-of-scope question, is reported separately below):
 | **All** | **30** | **30/30** | **28/30** | **17/17** | **17/17** | **30/30** | **29/30** |
 
 Median latency 1.9 s; about 5,400 tokens per question. The out-of-scope question ("Why do F1
-cars throw sparks?", not covered by race reports) was answered "I don't know" at default effort
-in manual testing; at low effort the model answered from memory (see below).
+cars throw sparks?", not covered by race reports) is answered correctly with "I don't know"
+after two searches (routing 1/1, answer 1/1, 12k tokens). At low effort the model answered it
+from memory instead (see below).
 
 How this improved over the first full run (Nov 27): answer accuracy 28/29 -> 30/30, evidence
 15/16 -> 17/17, human-reviewed groundedness 27/29 -> 29/30.
@@ -131,8 +132,12 @@ What the evals changed:
   fixed that answer.
 - **Agent robustness.** The remaining failure was the model searching repeatedly for a detail
   the question didn't need and hitting the step limit. The agent now makes a final call with
-  tools disabled, so it answers from what it found instead of giving up (fix verified with a
-  mocked LLM; to be re-measured in the next eval run).
+  tools disabled, so it answers from what it found instead of giving up. Capping searches at
+  two removed the root cause; the question now passes on the real model.
+- **Search cap in code.** On the out-of-scope question the model ignored the prompt's "search
+  at most twice" and searched five times, until one request exceeded Groq's 8k tokens-per-minute
+  limit and failed. The agent now refuses extra searches itself: a prompt rule is a request, a
+  rule in code is a guarantee.
 - **The grader itself.** Keyword checks normalise Unicode dashes (an answer saying "safety‑car"
   with a non-breaking hyphen was wrongly marked as failing).
 
